@@ -1,0 +1,53 @@
+{
+  "recordedAt": "2026-12-13T09:29:40.624Z",
+  "baselinePassed": true,
+  "baselineArtifactSha256": "c6874c5e9551c18a0704f357879a56f61c0f04276fca3de341e3b06b1859814e",
+  "sourceSha256": "b74cf72f44556e80cd658b99330b68027454b5281f57517a4938853f8c614485",
+  "mutations": [
+    {
+      "name": "compatible wrong key accepted",
+      "owner": "fails closed on a wrong key even when an all-zero image is compatible",
+      "mutantArtifactSha256": "e80cbfd64c83babd16331aa20a74ebc3c68f91f2c9f4750c4dc7f1b030bb42ee",
+      "killed": true
+    },
+    {
+      "name": "only key prefix checked",
+      "owner": "checks all 176 bytes rather than only the sixteen key bytes",
+      "mutantArtifactSha256": "5260ce2cfe8f648532f37c30f755b0d5ac85684739ac3433137ed7d94704c181",
+      "killed": true
+    },
+    {
+      "name": "one-way containment reversed",
+      "owner": "checks all 176 bytes rather than only the sixteen key bytes",
+      "mutantArtifactSha256": "e6a6d3bfc2002ecce5013a5ed7b91355b02e8bf89d1f5dd8e043bf7c9030f0aa",
+      "killed": true
+    },
+    {
+      "name": "decay probability changed",
+      "owner": "pins the one-way twenty-percent model and one-image budget",
+      "mutantArtifactSha256": "5e6f35fab096e8639ebebf022bac1310fbd5da176f65cd7cc33a3beed65b3a35",
+      "killed": true
+    },
+    {
+      "name": "reverse flips enabled",
+      "owner": "pins the one-way twenty-percent model and one-image budget",
+      "mutantArtifactSha256": "1b0585a8df4c555b357d99c5da1b4cf34b8491bc8d799312e410a839095e5216",
+      "killed": true
+    },
+    {
+      "name": "second image call allowed",
+      "owner": "enforces one image call and ends the game on an over-budget query",
+      "mutantArtifactSha256": "19d30c8b58090a13ac4b58488291ee9c99123cc3ad57057ed0e3ab8c7604aea3",
+      "killed": true
+    },
+    {
+      "name": "fifteen-byte answer accepted",
+      "owner": "rejects malformed return types and lengths with the actual cause",
+      "mutantArtifactSha256": "eed21f22547beb501f7dbb2041bb119855d7ef5c945134edfb3c412ebf8ed70a",
+      "killed": true
+    }
+  ],
+  "restored": true,
+  "restoredArtifactSha256": "c6874c5e9551c18a0704f357879a56f61c0f04276fca3de341e3b06b1859814e",
+  "allKilled": true
+}
