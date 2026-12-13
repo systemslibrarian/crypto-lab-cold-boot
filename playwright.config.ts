@@ -44,7 +44,11 @@ export default defineConfig({
     },
     // Claims run in one engine: they assert what the page SAYS and what it
     // COMPUTES, neither of which varies by browser.
-    { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'claims',
+      testMatch: /(claims|student-challenge)\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
   webServer: {
     // Build before serving: `vite preview` only serves whatever is already in

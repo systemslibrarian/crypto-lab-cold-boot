@@ -33,7 +33,7 @@ export const NARROW = { width: 380, height: 800 };
  *
  *  2. IT FORCED EVERY PANEL VISIBLE FROM SCRIPT. The old drive stripped every
  *     `[hidden]` attribute and set every `<details>.open` by JS before its only
- *     scan. Stripping `hidden` puts all seven tabpanels on screen AT ONCE — a
+ *     scan. Stripping `hidden` puts all eight tabpanels on screen AT ONCE — a
  *     rendering no reader can reach and axe then scans instead of the real one.
  *     This gate switches tabs by clicking them, which is the route a reader
  *     has, and scans each panel in its own states.
@@ -649,7 +649,7 @@ export async function boot(page: Page): Promise<void> {
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(7);
+  await expect(page.locator('.tab-btn')).toHaveCount(8);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
@@ -667,15 +667,14 @@ export async function boot(page: Page): Promise<void> {
   ).toHaveCount(0);
 
   // ── The arrival state ───────────────────────────────────────────────────
-  // Every panel is rendered eagerly at mount here, unlike the lazy labs in
-  // this fleet, because each one reads the same shared state and has to be
-  // able to re-render when it changes. So the assertion is that the six
-  // non-active panels are HIDDEN rather than empty — and `hidden` is the only
-  // mechanism used, which is what the [hidden] probe in claims.spec.ts checks.
+  // The seven original panels render eagerly because they share lab state;
+  // the Challenge shell is lazy so its Python runtime remains off the arrival
+  // path. Every non-active panel is HIDDEN with the real hidden attribute.
   await expect(page.locator('#panel-schedule')).toBeVisible();
   for (const id of ['decay', 'naive', 'slice', 'recover', 'trials', 'defends']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
   }
+  await expect(page.locator('#challenge')).toBeHidden();
   await expect(page.locator('#tab-schedule')).toHaveAttribute('aria-selected', 'true');
 
   // The schedule grid arrives fully painted: 176 byte cells plus the key row's
@@ -948,6 +947,13 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   // ── Keyboard operation of the tablist ───────────────────────────────────
   await page.getByRole('tab', { name: /What Defends/ }).focus();
   await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /^Challenge$/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await scanAt('tablist: ArrowRight reached the final Challenge tab');
+
+  await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: /The Expanded Key/ })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -955,7 +961,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   await scanAt('tablist: ArrowRight wrapped round to the first tab, focused');
 
   await page.keyboard.press('End');
-  await expect(page.getByRole('tab', { name: /What Defends/ })).toHaveAttribute(
+  await expect(page.getByRole('tab', { name: /^Challenge$/ })).toHaveAttribute(
     'aria-selected',
     'true',
   );

@@ -380,9 +380,10 @@ test('[hidden] PROBE: a hidden panel is really hidden, not merely believed to be
   );
   expect(leaking, 'elements carrying [hidden] that still paint').toEqual([]);
 
-  // And the attribute is really the mechanism: six panels carry it on arrival.
+  // And the attribute is really the mechanism: seven panels carry it on arrival,
+  // including the final lazy Challenge shell.
   const hiddenPanels = await page.locator('.panel[hidden]').count();
-  expect(hiddenPanels).toBe(6);
+  expect(hiddenPanels).toBe(7);
 });
 
 /* ------------------------------------------------------------------ *

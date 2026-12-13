@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:python": "python3 -m unittest discover -s python/tests -v",
+    "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
     "test:a11y": "playwright test --project=a11y",
     "test:claims": "playwright test --project=claims",
     "test:e2e:all": "playwright test",
@@ -22,5 +24,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.3.4",
     "vitest": "^5.1.1"
+  },
+  "dependencies": {
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
   }
 }

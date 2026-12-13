@@ -56,9 +56,16 @@ const MEASURES: readonly Measure[] = [
     name: 'Sleeping the laptop',
     verdict: 'no',
     text:
-      'Also ineffective, even if it screen-locks on waking: an adversary can wake it, cut the ' +
-      'power, and take the memory. Hibernating is no better unless resuming requires a secret held ' +
-      'outside the machine.',
+      'Also ineffective, even if it screen-locks on waking: sleep keeps DRAM powered, and an ' +
+      'adversary can wake the machine, cut the power, and take the memory.',
+  },
+  {
+    name: 'Hibernating the laptop',
+    verdict: 'limited',
+    text:
+      'Hibernation writes system state to persistent storage instead of keeping DRAM live. The ' +
+      'paper warns that it does not protect a saved key when the machine can resume without an ' +
+      'external secret; a resume design that requires such a secret has a different boundary.',
   },
   {
     name: 'Powering off completely',
@@ -212,10 +219,10 @@ export function renderDefendsPanel(target: HTMLElement): void {
       el('p', {
         text:
           'Of everything on that list, one item is the subject of these exhibits: avoiding ' +
-          'precomputation. The key schedule is kept in memory because recomputing it per block ' +
-          'would be slower, and keeping it is what turns a damaged 16-byte secret into a damaged ' +
-          '176-byte encoding of that secret with enough redundancy to repair it. That is a ' +
-          'performance decision with a security cost, and it is the cost this page measures.',
+          'precomputation. Some implementations cache the key schedule because recomputing it per ' +
+          'block would be slower, and keeping it is what turns a damaged 16-byte secret into a ' +
+          'damaged 176-byte encoding of that secret with enough redundancy to repair it. That is ' +
+          'a performance decision with a security cost, and it is the cost this page measures.',
       }),
     ]),
     el('div', { class: 'notice notice-scope' }, [

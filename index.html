@@ -281,13 +281,17 @@
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
           <p class="cl-hero-why-text">
-            Software keeps an expanded key in memory because it is faster. That expansion is a long,
-            redundant encoding of a short secret, and redundancy cuts both ways: it is exactly what
-            lets someone who grabs a damaged memory image repair the key and prove they have it,
-            with no plaintext and no ciphertext. "The image was corrupted" is not a defence.
+            Some implementations cache an expanded key in memory for speed. That expansion is a
+            long, redundant encoding of a short secret, and redundancy cuts both ways: it is exactly
+            what lets someone who grabs a damaged memory image repair the key and prove they have
+            it, with no plaintext and no ciphertext. "The image was corrupted" is not a defence.
           </p>
         </aside>
       </div>
+
+      <aside class="challenge-callout" aria-label="Challenge entry">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </aside>
 
       <noscript>
         <p class="notice notice-warn">
@@ -374,6 +378,17 @@
           >
             7 · What Defends
           </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            id="tab-challenge"
+            aria-selected="false"
+            aria-controls="challenge"
+            data-panel="challenge"
+            tabindex="-1"
+          >
+            Challenge
+          </button>
         </div>
       </nav>
 
@@ -433,7 +448,20 @@
           tabindex="0"
           hidden
         ></section>
+        <section
+          id="challenge"
+          class="panel challenge-shell"
+          role="tabpanel"
+          aria-labelledby="tab-challenge"
+          tabindex="0"
+          hidden
+        >
+          <h2>Challenge</h2>
+          <p class="challenge-loading">The shared Python workspace loads when you open this tab.</p>
+        </section>
       </main>
+
+      <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title"></section>
 
       <footer class="scripture-footer">
         <p class="footer-links">

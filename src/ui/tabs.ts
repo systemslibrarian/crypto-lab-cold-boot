@@ -26,6 +26,7 @@ export function wireTabs(root: ParentNode): void {
       const panel = panels.get(other.id);
       if (panel) panel.hidden = !selected;
     }
+    button.dispatchEvent(new CustomEvent('coldboot:tabselected', { bubbles: true }));
     if (focus) button.focus();
   };
 
@@ -43,4 +44,15 @@ export function wireTabs(root: ParentNode): void {
       select(buttons[next]);
     });
   }
+
+  const routeHash = (): void => {
+    const legacy = location.hash === '#student-adversary' || location.hash === '#attack-challenge';
+    if (legacy) history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    if (legacy || location.hash === '#challenge' || location.hash.startsWith('#share=')) {
+      const challenge = buttons.find((button) => button.id === 'tab-challenge');
+      if (challenge) select(challenge, false);
+    }
+  };
+  window.addEventListener('hashchange', routeHash);
+  routeHash();
 }

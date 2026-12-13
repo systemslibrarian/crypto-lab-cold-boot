@@ -5,8 +5,27 @@ import {
   expectBaselineNotStale,
   NARROW,
   reportCollected,
+  scan,
   watchPageErrors,
 } from './gate';
+
+async function driveChallengeStates(page: import('@playwright/test').Page, label: string): Promise<void> {
+  await page.goto('./#challenge');
+  await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 });
+  await page
+    .locator('#student-code')
+    .fill('def recover(oracle) -> bytes:\n    oracle.image()\n    return bytes(16)\n');
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 180_000 });
+  await scan(page, `${label} / Challenge measured result`);
+  await page
+    .locator('#student-code')
+    .fill("def recover(oracle) -> bytes:\n    raise ValueError('accessible error')\n");
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+  await scan(page, `${label} / Challenge error`);
+}
 
 /**
  * WCAG A/AA regression gate.
@@ -37,6 +56,7 @@ test('no WCAG A/AA violations', async ({ page }) => {
   const errors = watchPageErrors(page);
   await boot(page);
   await driveAllStates(page, 'dark');
+  await driveChallengeStates(page, 'dark');
   expect(errors, errors.join('\n')).toEqual([]);
   expectBaselineNotStale();
   reportCollected();
@@ -48,6 +68,7 @@ test('no WCAG A/AA violations at 380px', async ({ page }) => {
   await page.setViewportSize(NARROW);
   await boot(page);
   await driveAllStates(page, 'dark @380px');
+  await driveChallengeStates(page, 'dark @380px');
   expect(errors, errors.join('\n')).toEqual([]);
   expectBaselineNotStale();
   reportCollected();

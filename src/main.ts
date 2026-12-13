@@ -23,6 +23,7 @@ import { renderSlicePanel } from './ui/slice-panel';
 import { Store } from './ui/state';
 import { renderTrialsPanel } from './ui/trials-panel';
 import { wireTabs } from './ui/tabs';
+import { readingSectionMarkup } from './reading';
 
 function panel(id: string): HTMLElement {
   const node = document.querySelector<HTMLElement>(`#panel-${id}`);
@@ -41,4 +42,30 @@ renderRecoverPanel(panel('recover'), store, worker);
 renderTrialsPanel(panel('trials'), store, worker);
 renderDefendsPanel(panel('defends'));
 
+const reading = document.querySelector<HTMLElement>('#lecture-reading');
+if (!reading) throw new Error('missing Further reading section');
+reading.innerHTML = readingSectionMarkup();
+
+const challenge = document.querySelector<HTMLElement>('#challenge');
+const challengeTab = document.querySelector<HTMLButtonElement>('#tab-challenge');
+const challengeCallout = document.querySelector<HTMLAnchorElement>('.challenge-callout a');
+if (!challenge || !challengeTab || !challengeCallout) throw new Error('missing Challenge shell');
+
+let challengeMount: Promise<void> | undefined;
+const mountChallenge = (): Promise<void> => {
+  if (challengeMount) return challengeMount;
+  challengeMount = import('./student-challenge').then(({ mountColdBootChallenge }) => {
+    challenge.replaceChildren();
+    mountColdBootChallenge(challenge);
+  });
+  return challengeMount;
+};
+
+challengeTab.addEventListener('coldboot:tabselected', () => void mountChallenge());
+challengeCallout.addEventListener('click', () => void mountChallenge());
+
 wireTabs(document);
+
+if (location.hash === '#challenge' || location.hash === '#student-adversary' || location.hash === '#attack-challenge' || location.hash.startsWith('#share=')) {
+  void mountChallenge();
+}

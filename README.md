@@ -26,10 +26,10 @@ memory — damaged, but a copy. The damage is what this lab is about.
 
 **The security model.** The attacker has one damaged image of memory and nothing else. No plaintext,
 no ciphertext, no decryption oracle, no knowledge of how many bits decayed. What they do have is the
-*expanded* key: software keeps the 176-byte AES-128 key schedule in memory, because recomputing it
-for every disk block would be slower. That expansion is a long, redundant encoding of a short
-secret, and the attack is a decoding problem — find the valid key schedule closest to the damaged
-image, under a channel that flips bits mostly in one direction.
+*expanded* key: some implementations cache the 176-byte AES-128 key schedule in memory because
+recomputing it for every disk block would be slower. That expansion is a long, redundant encoding
+of a short secret, and the attack is a decoding problem — find the valid key schedule closest to
+the damaged image, under a channel that flips bits mostly in one direction.
 
 **What is real.** The key expansion is real AES-128, generated from the GF(2⁸) inverse and the FIPS
 197 affine transform rather than pasted as a table, and checked two ways: all 44 words of FIPS 197
@@ -56,9 +56,10 @@ page decays a key schedule it generated itself, in a tab.**
 
 ## Exhibits
 
-1. **The expanded key.** The 176-byte schedule as an 11 × 16 grid. Select any byte and the page
-   shows which bytes determine it, prints the relation, and computes both sides so you can compare
-   them rather than take them on faith. Key bytes are determined by nothing — they are the secret.
+1. **The expanded key.** The 176-byte schedule as an 11 × 16 grid: initial AddRoundKey material,
+   then one key for each of ten rounds. Select any byte and the page shows which bytes determine it,
+   prints the relation, and computes both sides so you can compare them rather than take them on
+   faith. Key bytes are determined by nothing — they are the secret.
 2. **Decay.** A decay control from 0 to 40%, a wrong-way rate of 0 or 0.1%, and the image: which
    bits were lost, marked with a text glyph as well as a colour. Two fixed images, built by a
    published deterministic rule, are available for reproducing the numbers below. An image of 176
@@ -74,14 +75,19 @@ page decays a key schedule it generated itself, in a tab.**
    measured in your browser, beside the reference figures measured for the brief.
 7. **What defends.** The paper's own countermeasures section, with its own limits — including the one
    this lab is about: precomputing the key schedule is a performance decision with a security cost.
+8. **Challenge.** Write `recover(oracle) -> bytes` in Python, receive one independently decayed
+   176-byte schedule image, and measure exact recovery of fresh AES-128 master keys. The checker
+   certifies the full schedule and separately checks exact equality. The downloadable `python/`
+   kit mirrors the browser game, fixture and reference solution without implementing AES encryption.
 
 ---
 
 ## When to Use It
 
 Use it to teach why redundancy in stored key material is an attacker's asset, to show a decoding
-problem that needs no ciphertext at all, or to make the case for clearing key material and for
-powering a laptop down rather than suspending it.
+problem that needs no ciphertext at all, or to make the case for clearing key material. Sleep keeps
+DRAM powered; hibernation has a different saved-state boundary and protects a saved key only when
+resume requires an external secret, as the paper qualifies.
 
 **Do NOT read the decay slider as a statement about how long real memory holds data.** It is a model
 parameter. The physical measurements — remanence times, the effect of cooling, the behaviour of
@@ -159,6 +165,8 @@ npm run test:a11y    # the axe WCAG A/AA gate against the production build
 npm run test:claims  # the claims suite: does the page tell the truth?
 npm run mutate       # the mutation ledger -- see Build & Verify
 node scripts/run-measure.mjs   # re-measure the recovery rates and times
+python3 python/run_game.py --trials 3
+python3 -m unittest discover -s python/tests -v
 ```
 
 ---
@@ -182,9 +190,9 @@ node scripts/run-measure.mjs   # re-measure the recovery rates and times
 
 ## Build & Verify
 
-**126 unit tests** (`npm test`), plus **2 accessibility tests** and **17 claims tests** in the
-browser gate (`npm run test:e2e:all`). The unit suite includes the slow rate measurements, so it
-takes a few minutes.
+**139 unit tests** (`npm test`), **6 independent Python-kit tests**, plus **2 accessibility tests**
+and **23 claims/Challenge tests** in the browser gate (`npm run test:e2e:all`). The unit suite
+includes the slow rate measurements, so it can take a few minutes.
 
 **Known-answer tests.**
 
@@ -237,6 +245,12 @@ that check. The four bytes of **w43** turn out to be the only ones no slice sear
 makes the certificate the only thing that can reject an image disagreeing there — and an otherwise
 valid schedule with one wrong-way bit in w43 is the fixture that does bite.
 
+**The Tier A Challenge mutation ledger.** `npm run test:challenge-mutations` separately inverts
+seven recovery-win conditions: exact equality, all-176-byte consistency and its direction, both
+decay probabilities, the one-image budget, and the 16-byte return width. Every mutant builds,
+moves the production artifact hash, fails its named owner, and restores the exact passing artifact;
+the machine-generated receipt is `mutation-evidence-challenge.json`.
+
 ---
 
 ## Performance
@@ -277,6 +291,28 @@ J. Alex Halderman, Seth D. Schoen, Nadia Heninger, William Clarkson, William Pau
 Calandrino, Ariel J. Feldman, Jacob Appelbaum, Edward W. Felten. *Lest We Remember: Cold Boot
 Attacks on Encryption Keys.* 17th USENIX Security Symposium, 2008.
 [Publisher's page](https://www.usenix.org/conference/17th-usenix-security-symposium/lest-we-remember-cold-boot-attacks-encryption-keys)
+
+---
+
+## Primary Sources
+
+- **Exhibits 2–3 and 7; Challenge.** J. Alex Halderman, Seth D. Schoen, Nadia Heninger,
+  William Clarkson, William Paul, Joseph A. Calandrino, Ariel J. Feldman, Jacob Appelbaum and
+  Edward W. Felten, “Lest We Remember: Cold Boot Attacks on Encryption Keys,” 17th USENIX
+  Security Symposium, 2008, pp. 45–60. [Official source (no DOI)](https://www.usenix.org/conference/17th-usenix-security-symposium/lest-we-remember-cold-boot-attacks-encryption-keys)
+- **Exhibit 1; Challenge.** National Institute of Standards and Technology (US), “Advanced
+  Encryption Standard (AES),” Federal Information Processing Standards Publication 197, update 1,
+  2023. [doi:10.6028/nist.fips.197-upd1](https://doi.org/10.6028/nist.fips.197-upd1)
+- **Exhibits 4 and 6.** Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES
+  Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on
+  Emerging Security Information, Systems and Technologies, 2010, pp. 216–220.
+  [doi:10.1109/securware.2010.42](https://doi.org/10.1109/securware.2010.42)
+- **Exhibit 5.** Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep
+  Cold Boot Attack,” arXiv, 2021.
+  [doi:10.48550/arxiv.2106.04876](https://doi.org/10.48550/arxiv.2106.04876)
+- **Exhibit 5.** Martin Albrecht and Carlos Cid, “Cold Boot Key Recovery by Solving Polynomial
+  Systems with Noise,” Lecture Notes in Computer Science, 2011, pp. 57–72.
+  [doi:10.1007/978-3-642-21554-4_4](https://doi.org/10.1007/978-3-642-21554-4_4)
 
 The key expansion follows [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final); SHA-256 follows
 [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final).

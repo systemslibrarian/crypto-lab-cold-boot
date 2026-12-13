@@ -161,6 +161,45 @@ body {
   flex-wrap: wrap;
   margin: clamp(1rem, 3vw, 2rem) 0 1.5rem;
 }
+
+.challenge-callout {
+  margin: 0 0 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, var(--border));
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--bg-raised));
+}
+
+.challenge-callout a {
+  display: block;
+  padding: 0.8rem 1rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.challenge-callout a:hover {
+  text-decoration: underline;
+}
+
+.challenge-shell {
+  scroll-margin-top: 5rem;
+}
+
+/* The shared workspace maps to this lab's real dark surfaces. Its generic
+   fallback surface is lighter than our raised panel and would leave a 2.3:1
+   control outline; the existing control token is independently >= 3:1. */
+#challenge.student-workspace {
+  --student-surface: var(--bg-raised);
+  --student-surface-2: var(--bg-sunken);
+  --student-surface-3: var(--bg);
+  --student-border-strong: var(--control-border);
+  --student-alarm-ink: #ffd9dd;
+  --student-ok-ink: #c9f8df;
+}
+
+.challenge-loading {
+  color: var(--text-muted);
+}
 .cl-hero-main {
   flex: 1 1 22rem;
   min-width: min(100%, 20rem);
@@ -270,6 +309,50 @@ body {
 .panel:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.reading-section {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--bg-raised);
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
+  margin: 1.5rem 0 2.5rem;
+}
+
+.reading-section h2 {
+  color: var(--text);
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+}
+
+.reading-section p,
+.reading-section li {
+  color: var(--text-dim);
+}
+
+.reading-list {
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+}
+
+.reading-list li + li {
+  margin-top: 1.1rem;
+}
+
+.reading-refs {
+  display: block;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.reading-why {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+}
+
+.reading-section a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
 }
 
 /* ---------------------------------------------------------------- cards, notices */

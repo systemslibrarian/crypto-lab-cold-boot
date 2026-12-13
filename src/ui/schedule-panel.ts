@@ -133,15 +133,16 @@ export function renderSchedulePanel(target: HTMLElement, store: Store): void {
         el('p', {
           text:
             'Before AES can encrypt anything it stretches your 16-byte key into 176 bytes: eleven ' +
-            'round keys, one per round. Software keeps that expansion in memory for as long as the ' +
-            'disk is mounted, because recomputing it per block would be slower.',
+            'round keys — the initial AddRoundKey material plus one for each of ten rounds. Some ' +
+            'implementations cache that expansion while a disk is mounted because recomputing it ' +
+            'per block would be slower.',
         }),
         el('p', {
           text:
-            'Those 176 bytes are not 176 independent secrets. They are 16 secrets written out ' +
-            'eleven times over, each time XORed and shuffled. Pick any byte below that is not part ' +
-            'of the key and the page will show you which bytes determine it — and compute both ' +
-            'sides so you can check it rather than take it on faith.',
+            'Those 176 bytes are not 176 independent secrets. The first 16 are the secret; the ' +
+            'other 160 are linked values derived by substitution, rotation and XOR. Pick any byte ' +
+            'below that is not part of the key and the page will show you which bytes determine it ' +
+            '— and compute both sides so you can check it rather than take it on faith.',
         }),
       ]),
       statStrip([
