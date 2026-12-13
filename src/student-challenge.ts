@@ -53,7 +53,7 @@ export function mountColdBootChallenge(panel: HTMLElement): StudentWorkspace {
   return mountStudentWorkspace(panel, {
     exercises: [exercise],
     kind: 'Recover',
-    level: 'Advanced',
+    level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Recover a fresh AES-128 master key from one independently decayed expanded-key image.',

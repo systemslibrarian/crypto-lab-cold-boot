@@ -48,7 +48,7 @@ test.describe('Python recovery Challenge', () => {
     }
     await expect(page.locator('#challenge h2')).toHaveText('Challenge');
     await expect(page.locator('.challenge-kind')).toHaveText('Recover');
-    await expect(page.locator('.challenge-level')).toHaveText('Advanced');
+    await expect(page.locator('.challenge-level')).toHaveText('Intermediate');
     await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
     await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
     await expect(page.locator('#student-code')).toHaveValue(/^def recover\(oracle\) -> bytes:/);
