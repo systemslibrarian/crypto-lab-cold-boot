@@ -63,9 +63,10 @@ const MEASURES: readonly Measure[] = [
     name: 'Hibernating the laptop',
     verdict: 'limited',
     text:
-      'Hibernation writes system state to persistent storage instead of keeping DRAM live. The ' +
-      'paper warns that it does not protect a saved key when the machine can resume without an ' +
-      'external secret; a resume design that requires such a secret has a different boundary.',
+      'Hibernation writes system state to persistent storage and can power down DRAM. If saved ' +
+      'state contains key material, its protection depends on how the system protects that file ' +
+      'and authenticates resume. The 2008 study identifies an external resume secret as one ' +
+      'possible protection for the systems it discusses.',
   },
   {
     name: 'Powering off completely',

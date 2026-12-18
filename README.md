@@ -19,8 +19,8 @@ Jacob Appelbaum and Edward W. Felten, *Lest We Remember: Cold Boot Attacks on En
 17th USENIX Security Symposium, 2008 — sections 5.1 (the error model) and 5.2 (reconstructing AES
 keys). The key expansion is AES-128 exactly as FIPS 197 specifies it.
 
-**The problem.** A machine that has an encrypted disk mounted is holding the key in DRAM, and DRAM
-does not forget the instant it loses power. An attacker who reboots the machine into their own
+**The problem.** The systems studied in 2008 retained key material in DRAM while an encrypted disk
+was mounted. DRAM can briefly retain data after power loss. An attacker who reboots the machine into their own
 minimal kernel, or pulls the memory module and reads it elsewhere, gets a copy of what was in
 memory — damaged, but a copy. The damage is what this lab is about.
 
@@ -86,8 +86,9 @@ page decays a key schedule it generated itself, in a tab.**
 
 Use it to teach why redundancy in stored key material is an attacker's asset, to show a decoding
 problem that needs no ciphertext at all, or to make the case for clearing key material. Sleep keeps
-DRAM powered; hibernation has a different saved-state boundary and protects a saved key only when
-resume requires an external secret, as the paper qualifies.
+DRAM powered. Hibernation saves system state to storage. If that state contains keys, exposure
+depends on how it is protected and how resume is authenticated. The 2008 study discusses an external
+resume secret as one possible protection for the systems it examines.
 
 **Do NOT read the decay slider as a statement about how long real memory holds data.** It is a model
 parameter. The physical measurements — remanence times, the effect of cooling, the behaviour of

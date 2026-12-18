@@ -132,10 +132,10 @@ export function renderSchedulePanel(target: HTMLElement, store: Store): void {
       el('div', { class: 'card intro' }, [
         el('p', {
           text:
-            'Before AES can encrypt anything it stretches your 16-byte key into 176 bytes: eleven ' +
-            'round keys — the initial AddRoundKey material plus one for each of ten rounds. Some ' +
-            'implementations cache that expansion while a disk is mounted because recomputing it ' +
-            'per block would be slower.',
+            'The AES-128 key schedule derives eleven 16-byte round keys: one for the initial ' +
+            'AddRoundKey and one for each of ten rounds. This page shows all 176 bytes together. ' +
+            'Some implementations cache expanded keys to save work. The representation and ' +
+            'how long it stays in memory depend on the implementation.',
         }),
         el('p', {
           text:
