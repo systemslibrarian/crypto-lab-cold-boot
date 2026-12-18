@@ -1,77 +1,258 @@
 name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: pages-main
-  cancel-in-progress: false
+  # A pull-request run must never cancel a live main deployment, which a bare
+  # `pages` group with cancel-in-progress would do.
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 2
           persist-credentials: false
-      - name: Verify the authorized source
+
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
+        # "reviewed release" path swapped the ordinary gate for a narrower
+        # substitute, so a green Pages run proved nothing about the unit,
+        # accessibility or mutation suites. This step greps the CHECKOUT, which is
+        # the point of putting it here: the sweep that removed those paths greped
+        # working trees last fetched eleven days earlier, so it read 41 labs as
+        # clean whose pins were already upstream and left 19 more carrying a live
+        # bypass on main. An earlier version of this comment blamed the publisher
+        # for re-adding them within hours; that was this sweep's own stale-clone
+        # error, not a re-add. The bracket in each pattern stops this step matching
+        # its own source.
         run: |
           set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '30e041ad20d09ce1e96ab088741111be6586082b' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '6e315195107c6ea7fd63a7a291164bc39712bc80fdc85678c7ec637b84384494'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 24.24.0
+          node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Check the reviewed classroom behavior and accessibility
+
+      - name: Install dependencies exactly from the lockfile
+        run: npm ci
+
+      - name: Stamp the artifact with its exact source revision
         run: |
-          set -euo pipefail
-          npx vitest run src/cold/aes-schedule.test.ts src/cold/aes-cipher.test.ts src/reading.test.ts
-          npm run build
-          npx playwright install chromium
-          npx playwright test e2e/lesson-claims.spec.ts --project=claims --workers=2
-      - name: Match the authorized build
+          mkdir -p public
+          printf '{"source_sha":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" > public/deployment.json
+
+      # The whole suite, not just the browser half. A 2026-08-14 sweep found 29
+      # repos whose deploy job ran the a11y gate alone, so their correctness
+      # suites never blocked a publish -- they could ship a build whose
+      # cryptography was broken so long as the browser specs passed. Here that
+      # would mean shipping a key expansion that is not AES.
+      - name: Unit tests (FIPS 197 KATs, the fixed images, the fail-closed paths)
+        run: npm test
+
+      # Asserting the COUNT, not just the exit code: a runner that loads none
+      # of your files reports success, and the gate passes with a log reading
+      # zero tests.
+      - name: Fail if the suite ran no tests
         run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          627f6a469d39a5b72c03433abbcd9b55e7df49f87a391683541f3600bd986f84  dist/assets/index-BhcihTBk.css
-          f0c6d1d2e65446a686f82beb98c4a2e088907837e1cfa8f3095d454c36edd46b  dist/assets/index-Cc3yzKVi.js
-          470480b8338cb02f202e4624e469475f9558089b19254d7db1b71c6dce246cf7  dist/assets/index-Cc3yzKVi.js.map
-          2d697b34fe8eebf8ecde7b47ad47d90ff0802165ea885fe25504fdb7836070e6  dist/assets/runtime-DKe2ab0N.js
-          74ee8f3ddf9cfaf53d38eec1f8dd7d61b12e4212481ebccd78b33e7363ad3ad1  dist/assets/runtime-DKe2ab0N.js.map
-          49fba6db67ada6d3ff166ed9af71b8ec0484d7430be94ae0e2ceda3010e2cade  dist/assets/student-challenge-MHmY0t6t.js
-          a2b945464083d1735ad8bca73d5493204226bd614f58037c11b5ab04608bba95  dist/assets/student-challenge-MHmY0t6t.js.map
-          d413f97328c491fbc211d66597dd3bd254d9b669b2e886954b2efcb1d5d4dd66  dist/assets/student-challenge-NOx6E4nN.css
-          736ea5ce10779911fa453ea46751411181dbc6a6b74408076501b81ade4d12e0  dist/assets/worker-B3mEyYzc.js
-          de6086f84eb92f79837ff76cae4e2c7af86a561a86cbccf19a76c99be60b6b56  dist/assets/worker-B3mEyYzc.js.map
-          86d5f1cf6b751097b44fbf047eae5f3bf05a881b405d8641fa0477d84007a3f9  dist/cold-boot-python-kit.zip
-          702f579e2c9fd8110b9edffc6cb6d6169d3a8aaf78ca5cf606115b4d8c4640de  dist/index.html
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+          set -eu
+          npx vitest run --reporter=json --outputFile=/tmp/vitest.json > /dev/null
+          total=$(node -e 'const r=require("/tmp/vitest.json");process.stdout.write(String(r.numTotalTests))')
+          echo "vitest reported $total tests"
+          [ "$total" -gt 0 ] || { echo "::error::the unit suite ran 0 tests"; exit 1; }
+
+      - name: Build (typecheck gates the build)
+        run: npm run build
+
+      - name: Configure Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
-  deploy:
-    needs: build
+
+  # The image carries the exact browser binaries and Linux libraries Playwright
+  # expects. Pinned by digest so the rendering environment cannot drift under an
+  # unchanged commit -- which matters for a contrast oracle.
+  #
+  # The image TAG must match the playwright version the lockfile resolves, and
+  # @playwright/test is pinned exactly for that reason. A caret range here is how
+  # this gate broke once already: `^1.64.0` resolved to 1.65.1 against the
+  # v1.64.0 image, every browser launch failed with "Executable doesn't exist at
+  # /ms-playwright/chromium_headless_shell-...", and the deploy was skipped --
+  # a red gate that says nothing about the lab. The step below names that
+  # mismatch instead of letting it surface as a missing file.
+  browser-gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    env:
+      HOME: /root
+      # Keep in step with the image tag above; asserted before the gate runs.
+      EXPECTED_PLAYWRIGHT_VERSION: 1.65.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies exactly from the lockfile
+        run: npm ci
+
+      - name: Fail if the installed Playwright does not match the image
+        run: |
+          set -eu
+          installed=$(npx playwright --version | awk '{print $2}')
+          echo "installed Playwright $installed; image carries browsers for $EXPECTED_PLAYWRIGHT_VERSION"
+          [ "$installed" = "$EXPECTED_PLAYWRIGHT_VERSION" ] || {
+            echo "::error::Playwright $installed does not match the container image ($EXPECTED_PLAYWRIGHT_VERSION); its browsers are not in this image. Bump the image digest and EXPECTED_PLAYWRIGHT_VERSION together, or pin @playwright/test back."
+            exit 1
+          }
+
+      - name: Accessibility gate (axe-core, WCAG A/AA) and claims suite
+        run: npm run test:e2e:all
+
+  deploy:
+    needs: [build, browser-gate]
+    # NOT `== 'push'`: that also skips workflow_dispatch, which is the one
+    # trigger the post-auto-merge deploy depends on -- the dispatched run would
+    # build, pass the gate, and skip the deploy, so the site would never update.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      pages: write
-      id-token: write
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      # A green run is not evidence that it shipped. Ask the served bytes.
+      - name: Verify served Pages bytes match the deployed revision
+        env:
+          LIVE_URL: https://systemslibrarian.github.io/crypto-lab-cold-boot/
+        run: |
+          set -eu
+          for attempt in $(seq 1 18); do
+            result=$(curl -fsSL --connect-timeout 8 --max-time 15 -H 'Cache-Control: no-cache' "${LIVE_URL}deployment.json?sha=${GITHUB_SHA}" 2>/dev/null || true)
+            if node -e 'try { const p=JSON.parse(process.argv[1]);process.exit(p.source_sha===process.argv[2]&&p.repository===process.argv[3]?0:1) } catch { process.exit(1) }' "$result" "$GITHUB_SHA" "$GITHUB_REPOSITORY"; then
+              html=$(curl -fsSL --connect-timeout 8 --max-time 15 -H 'Cache-Control: no-cache' "${LIVE_URL}?sha=${GITHUB_SHA}" 2>/dev/null || true)
+              if printf '%s' "$html" | grep -Fq 'id="app"'; then
+                echo "Verified live HTML and source revision $GITHUB_SHA at $LIVE_URL"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo "::error::Live Pages failed source-SHA/HTML verification"
+          exit 1
+
+  # Dependabot only. The complete gate decides whether a bump is safe -- the
+  # same gate the deploy runs, so a bump cannot merge against a lighter check
+  # and then break the publish with nothing red in between.
+  dependabot-auto-merge:
+    needs: [build, browser-gate]
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - id: bump
+        name: Read the bump type from the pull request itself
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        # The versions come from the pull request's own text, which the
+        # triggering event already carries, judged by an in-repo script that
+        # answers major / non-major / unknown. Only non-major merges; unknown
+        # waits for a person, which is what a grouped pull request with no
+        # versions, a retitled one, or a missing body all come to.
+        #
+        # The title and body are ATTACKER-CONTROLLED, so they reach the script
+        # only through env and are never interpolated into this script. A ${{ }}
+        # in a `run:` block is substituted before bash reads the line, so a
+        # crafted title would become shell source; an env value is data to bash
+        # and never source.
+        run: |
+          set -eu
+          node .github/scripts/bump-type.mjs | tee -a "$GITHUB_OUTPUT"
+
+      - name: Merge any bump whose gate went green
+        if: steps.bump.outputs.bump == 'non-major'
+        run: |
+          set -eu
+          merged=""
+          for attempt in 1 2 3; do
+            if gh pr merge --squash --delete-branch "$PR_URL"; then
+              merged=1
+              break
+            fi
+            echo "merge attempt $attempt failed; base branch may have moved - retrying"
+            sleep 15
+          done
+          if [ -z "$merged" ]; then
+            echo "::error::gate passed but the merge did not land after 3 attempts; the bump is unmerged and no deploy was dispatched"
+            exit 1
+          fi
+          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
+          # them so workflows cannot retrigger themselves -- so deploy would never run
+          # and the site would keep serving the previous build. Ask for it explicitly;
+          # a workflow_dispatch through the API is not suppressed. The dispatched run
+          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
+          #
+          # Dispatch the file THIS lab has: most are deploy.yml, some deploy-pages.yml
+          # or pages.yml. A copied name 404s only on the auto-merge path, after the
+          # merge has landed. See §6.2.
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
