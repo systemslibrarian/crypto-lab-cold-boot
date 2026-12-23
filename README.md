@@ -94,8 +94,9 @@ worker) and counts how often it wins.
   the expanded key. A list of 16 whole numbers from 0 to 255 is accepted too.
 - **How a game is won.** The page expands your key and checks that the expansion has every 1 bit
   that the image shows, on all 176 bytes. Then it checks that your key is exactly the hidden key.
-  Both must hold. A second `image()` call, a wrong return value, an error, or more than 4 seconds
-  ends the batch as an error, never as a win. A batch is 10 to 20 games.
+  Both must hold; a wrong key is a loss. A second `image()` call, an answer of the wrong type or
+  length, an error, or more than 4 seconds ends the batch as an error, never as a win. A batch is
+  10 to 20 games.
 - **Predicted results.** The worked solution (`python/solutions/schedule_recover.py`) searches one
   slice through all ten round keys, finds the other three slices from it, and checks the whole
   expansion. It should win every game: over 7,000 test images in CPython 3.13 it needed at most 0.27 s

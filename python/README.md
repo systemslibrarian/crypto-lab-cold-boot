@@ -38,9 +38,9 @@ The game expands your key and checks that the expansion has every 1 bit that
 the image shows, on all 176 bytes. It also checks that your key is exactly the
 hidden key. You win only when both hold.
 
-A second `image()` call, a wrong return value, an error in your program, or
-more than 4 seconds in one game ends the batch as an error, never as a win,
-even when your program catches the error.
+A wrong key is a loss. A second `image()` call, an answer of the wrong type or
+length, an error in your program, or more than 4 seconds in one game ends the
+batch as an error, never as a win, even when your program catches the error.
 
 The starter returns 16 zero bytes and loses. Returning the first 16 image
 bytes unchanged is right only when no key bit decayed, about 1 game in

@@ -60,7 +60,7 @@ export function mountColdBootChallenge(panel: HTMLElement): StudentWorkspace {
     intro:
       'The image is the 176-byte expanded key after part of it has decayed. It still holds many linked copies of information about the same 16-byte key. Your program uses these links to find the exact key. The result measures a toy decay model in this lab, not the security of AES or of a real computer.',
     rules:
-      'Every game draws a new random 16-byte key. Each 1 bit of its 176-byte expanded key becomes 0 with probability 0.20, and a 0 bit never becomes 1. Your program may call image() once; it returns this damaged copy. Return exactly 16 bytes. You win only when your key is the exact hidden key; the page also checks that its whole expansion has every 1 bit that the image shows. A second image() call, a wrong return value, an error or more than 4 seconds ends the batch as an error, never as a win.',
+      'Every game draws a new random 16-byte key. Each 1 bit of its 176-byte expanded key becomes 0 with probability 0.20, and a 0 bit never becomes 1. Your program may call image() once; it returns this damaged copy. Return exactly 16 bytes. You win only when your key is the exact hidden key; the page also checks that its whole expansion has every 1 bit that the image shows. A wrong key is a loss. A second image() call, an answer of the wrong type or length, an error or more than 4 seconds ends the batch as an error, never as a win.',
     runtimeHint:
       'Each game gets a fresh key, a fresh image and a fresh Python namespace. Your program runs in a separate Python worker. After 4 seconds it is stopped, and the next Run starts clean.',
     traceHint:
