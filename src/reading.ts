@@ -100,11 +100,11 @@ export const READING_DATA = {
     challenge: [
       {
         paper: 'original',
-        why: 'The key-recovery sections motivate recovering an AES key from one asymmetrically decayed expanded-key image without plaintext or ciphertext.',
+        why: 'The paper recovers AES keys from a decayed image of the expanded key, with no plaintext or ciphertext. This game asks you to do the same on a toy image.',
       },
       {
         paper: 'fips197',
-        why: 'The standard supplies the forward schedule recurrence used to certify every returned master key against all 176 image bytes.',
+        why: 'The standard defines the AES-128 key expansion. The page uses it to expand your key and check it against all 176 image bytes.',
       },
     ],
   },

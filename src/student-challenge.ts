@@ -11,38 +11,38 @@ export const PYTHON_SCHEDULE_RECOVERY = solution;
 
 const exercise: StudentExercise<Uint8Array> = {
   id: 'cold-boot-key-recovery',
-  label: 'Recover the key from one damaged schedule',
+  label: 'Recover the key from one damaged expanded key',
   description:
-    'Use the redundancy of an AES-128 key schedule to recover the exact master key from a one-way decayed 176-byte image.',
-  inputHint: 'Return exactly 16 bytes: the AES-128 master key in its stored byte order.',
+    'The image is a damaged copy of the 176-byte AES-128 expanded key. Use the links between its round keys to find the exact 16-byte key.',
+  inputHint: 'Return exactly 16 bytes: the AES-128 key, in the same byte order as the first 16 bytes of the expanded key.',
   apiHint:
-    'def recover(oracle) calls image() once to receive 176 bytes. Return exactly 16 key bytes. The checker expands them and checks all 176 image bytes before exact key equality.',
+    'def recover(oracle) -> bytes: call oracle.image() once to get the 176-byte image, then return the 16 key bytes. The page expands your key, checks it against all 176 image bytes, and checks that it is the hidden key.',
   metric: {
     kind: 'recovery',
     explanation:
-      'Recovery success is the fraction of fresh keys whose exact 16 bytes are returned and whose full expansion is compatible with every surviving image one-bit. A uniformly random key succeeds with probability 2^-128.',
+      'The success rate is the share of games in which your program returned the exact 16-byte key. A random 16-byte guess is right with probability 2^-128, so it never wins in practice.',
   },
   card: withReading('challenge', {
     construction:
-      'A fresh uniform AES-128 key, its FIPS 197 176-byte expanded schedule, and independent one-way decay that clears each stored one-bit with probability 20%',
-    game: 'Read one damaged schedule image and recover the exact fresh 16-byte master key.',
-    budget: 'One image call. The image has d0 = 0.20 and d1 = 0; no plaintext, ciphertext, key, schedule or decay draws are exposed.',
+      'A fresh random AES-128 key and its 176-byte expanded key (FIPS 197). Each 1 bit of the expanded key becomes 0 with probability 0.20. A 0 bit never becomes 1.',
+    game: 'Your program gets the damaged copy (the image) and must return the exact 16-byte key.',
+    budget: 'One call to image(). No plaintext, no ciphertext, no key and no clean expanded key. At most 4 seconds per game.',
     predict:
-      'The schedule constraints normally isolate the fresh key; an unrelated 128-bit key has exact-match probability 2^-128.',
+      'What success rate do you expect? Compare it with a program that returns the first 16 image bytes unchanged: it is right only when no key bit decayed, about 1 game in 700,000.',
   }),
   starter: 'async function attack(_oracle) { return new Uint8Array(16); }',
   python: {
     starter,
-    apiHint: 'def recover(oracle) -> bytes calls image() once and returns exactly 16 key bytes.',
+    apiHint: 'def recover(oracle) -> bytes: call oracle.image() once and return exactly 16 key bytes.',
   },
   worked: {
     source: 'async function attack(_oracle) { return new Uint8Array(16); }',
     pythonSource: solution,
-    title: 'Search four schedule slices, stitch them, and certify the full expansion',
+    title: 'Search one slice, find the other three from it, and check the whole expansion',
     prediction:
-      'The reference search should recover nearly every fresh key under the disclosed one-way twenty-percent decay model; a random key remains a 2^-128 control.',
+      'The worked solution should find the exact key in every game, in well under a second each. The first 16 image bytes unchanged are the key only about 1 game in 700,000.',
     explanation:
-      'The solution enumerates byte candidates that contain every surviving one-bit, propagates the FIPS 197 recurrence through all ten derived round keys, joins four mutually consistent slices, and returns only a key whose complete 176-byte expansion contains the image. The browser then separately checks exact equality with the hidden key.',
+      'Decay only turns 1 bits into 0, so the true expanded key has every 1 bit that the image shows (the hard test). The solution searches one slice through all ten round keys and keeps only the chains that pass the hard test. Each other slice then follows almost for free, because the byte it needs from its neighbour is already known. It joins the four slices into a key, expands it and checks all 176 bytes; the page then checks separately that this is the hidden key. The 160 bytes after the key are what make this work: with the 16 key bytes alone, far too many keys remain (Exhibit 3 counts them). That is why keeping the expanded key in memory has a security cost.',
   },
   createGame: () => createRecoverChallenge(),
 };
@@ -56,29 +56,30 @@ export function mountColdBootChallenge(panel: HTMLElement): StudentWorkspace {
     level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Recover a fresh AES-128 master key from one independently decayed expanded-key image.',
+    goal: 'Recover a fresh AES-128 key from one damaged copy of its expanded key.',
     intro:
-      'The image is damaged, but it still carries many linked copies of information about the same key. Your program must use those relationships to reconstruct the fresh secret, then the checker expands your answer and tests the complete image. The result measures this toy memory-decay experiment, not the security of AES or a current device.',
+      'The image is the 176-byte expanded key after part of it has decayed. It still holds many linked copies of information about the same 16-byte key. Your program uses these links to find the exact key. The result measures a toy decay model in this lab, not the security of AES or of a real computer.',
     rules:
-      'Every trial samples a fresh uniform 16-byte key and independently clears each stored one-bit of its 176-byte AES-128 expansion with probability 0.20; stored zero-bits never flip. image() may be called once and returns only a copy of that damaged schedule. Return exactly 16 bytes. A win requires both full-schedule one-way consistency and exact hidden-key equality. Invalid calls, malformed returns, exceptions and timeouts fail closed.',
+      'Every game draws a new random 16-byte key. Each 1 bit of its 176-byte expanded key becomes 0 with probability 0.20, and a 0 bit never becomes 1. Your program may call image() once; it returns this damaged copy. Return exactly 16 bytes. You win only when your key is the exact hidden key; the page also checks that its whole expansion has every 1 bit that the image shows. A second image() call, a wrong return value, an error or more than 4 seconds ends the batch as an error, never as a win.',
     runtimeHint:
-      'Every trial receives a fresh Python namespace, key and image. Python runs in an isolated worker with an external deadline; a timeout terminates it and a later Run starts clean.',
+      'Each game gets a fresh key, a fresh image and a fresh Python namespace. Your program runs in a separate Python worker. After 4 seconds it is stopped, and the next Run starts clean.',
     traceHint:
-      'The transcript contains only the single 176-byte damaged image. It never exports the master key, pristine schedule, decay draws or browser reconstruction state.',
+      'The record shows the one damaged image that your program received. It never shows the key or the clean expanded key.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Predict why a surviving one-bit is a hard constraint when zero-bits never flip upward.',
-        'Enumerate compatible bytes and propagate the AES-128 schedule recurrence instead of searching 128-bit keys.',
-        'Join the four byte-position chains and certify a candidate against all 176 image bytes.',
-        'Compare exact recoveries with the 2^-128 unrelated-key baseline and keep the conclusion inside this toy decay model.',
+        'Predict: decay only turns 1 bits into 0. Why must the true expanded key have every 1 bit that the image shows?',
+        'Count: how many keys are left if you use only the 16 key bytes of the image? Exhibit 3 counts them.',
+        'Write the search: for one slice, try only the bytes that pass this test, and follow the AES-128 key expansion through the round keys.',
+        'Join the four slices into a key, expand it, and check it against all 176 image bytes.',
+        'Run 20 games. Compare your success rate with a program that returns the first 16 image bytes unchanged.',
       ],
       handIn:
-        'Submit your Python program, prediction, completed run identifier, successes and Wilson interval, plus one sentence explaining why the experiment does not show that AES encryption is broken.',
+        'Your Python program, your prediction, the file from Export experiment JSON, and one sentence on why this toy experiment does not show that AES encryption is broken.',
     },
     defaultTrials: 10,
-    maxTrials: 10,
+    maxTrials: 20,
     pythonKit: {
       href: 'cold-boot-python-kit.zip',
       label: 'Download the Python kit',

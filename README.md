@@ -49,6 +49,9 @@ that model and **not a clock**: it says nothing about how long real memory holds
 typical of anything. That a damaged memory image is safe — which is the point, and the lab's
 negative claim says so on screen.
 
+**Challenge.** The last tab lets you write the recovery yourself in Python and measure how often
+it finds the exact key of fresh, randomly drawn keys.
+
 **Not production software — a teaching demo. Nothing here reads real memory, and nothing could: the
 page decays a key schedule it generated itself, in a tab.**
 
@@ -75,10 +78,34 @@ page decays a key schedule it generated itself, in a tab.**
    measured in your browser, beside the reference figures measured for the brief.
 7. **What defends.** The paper's own countermeasures section, with its own limits — including the one
    this lab is about: precomputing the key schedule is a performance decision with a security cost.
-8. **Challenge.** Write `recover(oracle) -> bytes` in Python, receive one independently decayed
-   176-byte schedule image, and measure exact recovery of fresh AES-128 master keys. The checker
-   certifies the full schedule and separately checks exact equality. The downloadable `python/`
-   kit mirrors the browser game, fixture and reference solution without implementing AES encryption.
+8. **Challenge.** Write `recover(oracle) -> bytes` in Python. Your program gets one damaged
+   176-byte expanded key of a fresh AES-128 key and must return the exact 16-byte key. See
+   [Challenge: recover the key in Python](#challenge-recover-the-key-in-python).
+
+## Challenge: recover the key in Python
+
+The last tab, **Challenge**, runs your own Python program in the page (Pyodide, in a separate
+worker) and counts how often it wins.
+
+- **What your program receives.** `oracle.image()`, which you may call once. It returns the
+  176-byte AES-128 expanded key (FIPS 197) of a fresh random key, after decay: each 1 bit became 0
+  with probability 0.20, and no 0 bit became 1. No plaintext, no ciphertext, no key.
+- **What it returns.** Exactly 16 bytes: the key, in the same byte order as the first 16 bytes of
+  the expanded key. A list of 16 whole numbers from 0 to 255 is accepted too.
+- **How a game is won.** The page expands your key and checks that the expansion has every 1 bit
+  that the image shows, on all 176 bytes. Then it checks that your key is exactly the hidden key.
+  Both must hold. A second `image()` call, a wrong return value, an error, or more than 4 seconds
+  ends the batch as an error, never as a win. A batch is 10 to 20 games.
+- **Predicted results.** The worked solution (`python/solutions/schedule_recover.py`) searches one
+  slice through all ten round keys, finds the other three slices from it, and checks the whole
+  expansion. It should win every game: over 7,000 test images in CPython 3.13 it needed at most 0.27 s
+  for one image. The control, which returns the first 16 image bytes unchanged,
+  is right only when no key bit decayed: 0.9^128, about 1 game in 700,000. The starter returns
+  16 zero bytes and loses. A random guess wins with probability 2^-128.
+- **The kit.** `python/` is the same game for your own computer (Python 3.10 or newer, standard
+  library only): `oracle.py` (the game), `run_game.py` (runs your program in a separate Python
+  process with the same rules and the same 4-second limit), the starter, the worked solution, a
+  shared fixture and the kit's tests. Download it from the panel as `cold-boot-python-kit.zip`.
 
 ---
 
@@ -166,8 +193,8 @@ npm run test:a11y    # the axe WCAG A/AA gate against the production build
 npm run test:claims  # the claims suite: does the page tell the truth?
 npm run mutate       # the mutation ledger -- see Build & Verify
 node scripts/run-measure.mjs   # re-measure the recovery rates and times
-python3 python/run_game.py --trials 3
-python3 -m unittest discover -s python/tests -v
+python3 python/run_game.py --solution python/starters/recover.py --trials 10   # the Challenge kit
+python3 -m unittest discover -s python/tests -v                                # the kit's own tests
 ```
 
 ---
@@ -191,8 +218,9 @@ python3 -m unittest discover -s python/tests -v
 
 ## Build & Verify
 
-**139 unit tests** (`npm test`), **6 independent Python-kit tests**, plus **2 accessibility tests**
-and **23 claims/Challenge tests** in the browser gate (`npm run test:e2e:all`). The unit suite
+**144 unit tests** (`npm test`; one of them runs the **20 Python-kit tests**, which need Python
+3.10 or newer), plus **2 accessibility tests** and **24 claims/Challenge tests** in the browser gate
+(`npm run test:e2e:all`). The unit suite
 includes the slow rate measurements, so it can take a few minutes.
 
 **Known-answer tests.**
@@ -247,10 +275,12 @@ makes the certificate the only thing that can reject an image disagreeing there 
 valid schedule with one wrong-way bit in w43 is the fixture that does bite.
 
 **The Tier A Challenge mutation ledger.** `npm run test:challenge-mutations` separately inverts
-seven recovery-win conditions: exact equality, all-176-byte consistency and its direction, both
-decay probabilities, the one-image budget, and the 16-byte return width. Every mutant builds,
-moves the production artifact hash, fails its named owner, and restores the exact passing artifact;
-the machine-generated receipt is `mutation-evidence-challenge.json`.
+twelve Challenge rules: exact equality, all-176-byte consistency and its direction, both decay
+probabilities, the one-image budget and its counting, the 16-byte return width and the
+wrong-type message, fresh crypto randomness for the key and for the decay, and the two loss
+explanations. Every mutant builds, moves the production artifact hash, fails its named owner, and
+restores the exact passing artifact; the machine-generated receipt is
+`mutation-evidence-challenge.json`.
 
 ---
 

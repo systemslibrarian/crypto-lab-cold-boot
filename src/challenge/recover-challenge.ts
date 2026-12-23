@@ -6,6 +6,16 @@ import { cryptoRandom, decaySchedule, type Random } from '../cold/decay';
 export const CHALLENGE_DECAY = { d0: 0.2, d1: 0 } as const;
 export const CHALLENGE_QUERY_BUDGET = 1;
 
+/** What the student reads after each game. python/oracle.py uses the same words. */
+export const RESULT_TEXT = {
+  wonTitle: 'AES-128 key recovered',
+  lostTitle: 'Candidate key rejected',
+  won: "Your key is exactly this game's hidden key, and its full expansion has every 1 bit that survived in the damaged image.",
+  contradicts:
+    'Your key is wrong: its expanded key has a 0 bit where the damaged image still shows a 1, and decay never turns a 0 into a 1.',
+  fitsButWrong: "Your key fits the damaged image, but it is not this game's hidden key.",
+} as const;
+
 export interface RecoverPlatform {
   randomBytes(length: number): Uint8Array;
   random: Random;
@@ -37,6 +47,23 @@ export function scheduleContainsImage(candidate: Uint8Array, image: Uint8Array):
   return violation === 0;
 }
 
+/** How a value that is neither bytes nor a list looks to a Python student. */
+function pythonKind(raw: unknown): string {
+  if (typeof raw === 'boolean') return 'True or False';
+  if (typeof raw === 'string') return 'text (a str)';
+  if (typeof raw === 'number') return 'a number';
+  if (raw && typeof raw === 'object') return 'a dict';
+  return typeof raw;
+}
+
+/** The answer: bytes, or a list of 16 whole numbers from 0 to 255. */
+export function parseRecoveredKey(raw: unknown): Uint8Array {
+  if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {
+    throw new Error(`recover(oracle) must return ${KEY_BYTES} bytes, for example bytes(16), but it returned ${pythonKind(raw)}.`);
+  }
+  return readBytes(raw, 'recover(oracle)', { exact: KEY_BYTES });
+}
+
 /** A fresh one-way cold-boot recovery game. The student sees one copied image,
  * never the key, schedule, decay draws, or the lab's existing reconstruction. */
 export function createRecoverChallenge(platform: RecoverPlatform = webPlatform): StudentGame<Uint8Array> {
@@ -54,9 +81,7 @@ export function createRecoverChallenge(platform: RecoverPlatform = webPlatform):
         run: () => image.slice(),
       },
     },
-    parseResult(raw) {
-      return readBytes(raw, 'recover(oracle)', { exact: KEY_BYTES });
-    },
+    parseResult: parseRecoveredKey,
     judge(candidate) {
       const schedule = expandKey(candidate);
       const consistent = scheduleContainsImage(schedule, image);
@@ -64,12 +89,8 @@ export function createRecoverChallenge(platform: RecoverPlatform = webPlatform):
       const won = consistent && exact;
       return {
         won,
-        title: won ? 'AES-128 key recovered' : 'Candidate key rejected',
-        detail: won
-          ? 'The returned key exactly matches this trial’s fresh key, and its full expansion contains every one-bit that survived in the damaged image.'
-          : !consistent
-            ? 'The returned key expands to a schedule that contradicts at least one surviving image one-bit.'
-            : 'The expansion is compatible with the damaged image, but the returned key is not the fresh hidden key.',
+        title: won ? RESULT_TEXT.wonTitle : RESULT_TEXT.lostTitle,
+        detail: won ? RESULT_TEXT.won : !consistent ? RESULT_TEXT.contradicts : RESULT_TEXT.fitsButWrong,
         record: {
           exact_match: exact,
           full_schedule_consistent: consistent,

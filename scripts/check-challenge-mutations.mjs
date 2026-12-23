@@ -21,6 +21,11 @@ const owners = {
   'reverse flips enabled': 'pins the one-way twenty-percent model and one-image budget',
   'second image call allowed': 'enforces one image call and ends the game on an over-budget query',
   'fifteen-byte answer accepted': 'rejects malformed return types and lengths with the actual cause',
+  'page key is not random': 'a default game draws a fresh crypto key and decays about 20% of its 1 bits',
+  'page decay is not random': 'a default game draws a fresh crypto key and decays about 20% of its 1 bits',
+  'image call is not counted': 'enforces one image call and ends the game on an over-budget query',
+  'wrong-type answer gets the generic message': 'rejects malformed return types and lengths with the actual cause',
+  'loss explanations swapped': 'rejects a key whose expansion contradicts a surviving one-bit',
 };
 
 const mutations = [
@@ -58,6 +63,23 @@ const mutations = [
     'fifteen-byte answer accepted',
     "return readBytes(raw, 'recover(oracle)', { exact: KEY_BYTES });",
     "return readBytes(raw, 'recover(oracle)', { exact: KEY_BYTES - 1 });",
+  ],
+  [
+    'page key is not random',
+    'randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),',
+    'randomBytes: (length) => new Uint8Array(length),',
+  ],
+  ['page decay is not random', 'random: browserRandom,', 'random: () => Math.max(0.5, browserRandom()),'],
+  ['image call is not counted', 'counted: true,', 'counted: false,'],
+  [
+    'wrong-type answer gets the generic message',
+    'if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {',
+    "if (typeof raw === 'symbol') {",
+  ],
+  [
+    'loss explanations swapped',
+    'detail: won ? RESULT_TEXT.won : !consistent ? RESULT_TEXT.contradicts : RESULT_TEXT.fitsButWrong,',
+    'detail: won ? RESULT_TEXT.won : !consistent ? RESULT_TEXT.fitsButWrong : RESULT_TEXT.contradicts,',
   ],
 ];
 

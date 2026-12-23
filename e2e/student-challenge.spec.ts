@@ -3,6 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const SOLUTION = readFileSync(new URL('../python/solutions/schedule_recover.py', import.meta.url), 'utf8');
 const ZERO = 'def recover(oracle) -> bytes:\n    oracle.image()\n    return bytes(16)\n';
+// The control: the worked solution with its key idea removed. It returns the
+// first 16 image bytes unchanged. That is the key only when no key bit decayed:
+// probability 0.9^128, about 1 in 700,000 per game, so 10 games lose.
+const CONTROL = SOLUTION.replace('    return _recover_image(image)\n', '    return image[:16]\n');
 
 async function enter(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -63,10 +67,14 @@ test.describe('Python recovery Challenge', () => {
 
   test('the known-good reconstruction wins and the unrelated-key control loses', async ({ page }) => {
     await enter(page);
-    expect(await runBatch(page, SOLUTION, 10)).toBe(10);
+    // 20 games: one slow game (over 4 seconds) would end the batch as an error.
+    expect(await runBatch(page, SOLUTION, 20)).toBe(20);
     const goodId = await page.locator('#student-state').getAttribute('data-run-id');
     expect(await runBatch(page, ZERO, 10)).toBe(0);
     expect(await page.locator('#student-state').getAttribute('data-run-id')).not.toBe(goodId);
+    expect(CONTROL).not.toBe(SOLUTION);
+    expect(await runBatch(page, CONTROL, 10)).toBe(0);
+    await expect(page.locator('#student-trial')).toContainText('Candidate key rejected');
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh and duplicates are ignored', async ({ page }) => {
@@ -93,7 +101,11 @@ test.describe('Python recovery Challenge', () => {
   test('wrong schemas, over-budget calls, exceptions, timeout and oversized sharing fail closed', async ({ page }) => {
     await enter(page);
     for (const [source, message] of [
-      ['def recover(oracle) -> bytes:\n    return "not bytes"\n', 'must be a byte array'],
+      [
+        'def recover(oracle) -> bytes:\n    return "not bytes"\n',
+        'recover(oracle) must return 16 bytes, for example bytes(16), but it returned text (a str).',
+      ],
+      ['def recover(oracle) -> bytes:\n    return oracle.image()\n', 'must be exactly 16 bytes (1 block), but you sent 176'],
       ['def recover(oracle) -> bytes:\n    oracle.image()\n    oracle.image()\n    return bytes(16)\n', 'Over budget'],
       ["def recover(oracle) -> bytes:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
