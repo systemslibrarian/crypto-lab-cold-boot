@@ -1,5 +1,5 @@
 /**
- * The tab strip.
+ * The exhibit strip.
  *
  * A real ARIA tablist: arrow keys move between tabs, Home and End jump to the
  * ends, and only the selected tab is in the tab order. Panels are hidden with
@@ -7,6 +7,18 @@
  * hidden really is -- a class rule that set `display` would outrank the user
  * agent's `[hidden]` rule and paint it anyway.
  */
+
+/**
+ * A pointer click on a cell of the strip brings the top of the panel it opened
+ * to just under the sticky top bar. Keyboard activation (Enter or Space, a
+ * click with `detail` 0) and the arrow keys do not scroll, so the focused tab
+ * stays in view.
+ */
+function showPanelTop(panel: HTMLElement): void {
+  const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+  const top = panel.getBoundingClientRect().top + window.scrollY - bar - 12;
+  window.scrollTo({ top: Math.max(0, top) });
+}
 
 export function wireTabs(root: ParentNode): void {
   const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.tab-btn'));
@@ -31,7 +43,11 @@ export function wireTabs(root: ParentNode): void {
   };
 
   for (const [index, button] of buttons.entries()) {
-    button.addEventListener('click', () => select(button, false));
+    button.addEventListener('click', (event) => {
+      select(button, false);
+      const panel = panels.get(button.id);
+      if (panel && event.detail > 0) showPanelTop(panel);
+    });
     button.addEventListener('keydown', (event) => {
       const next = {
         ArrowRight: (index + 1) % buttons.length,

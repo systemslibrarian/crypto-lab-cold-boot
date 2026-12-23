@@ -1,0 +1,64 @@
+{
+  "checkedUtc": "2026-12-13",
+  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts: the relevant sections were read from the catalog copies, and the DOI metadata was verified with Crossref, or with DataCite for the arXiv DOI, on 2026-12-13. Nothing was looked up again when this file was made. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.6028/nist.fips.197-upd1",
+      "title": "Advanced Encryption Standard (AES)",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2023,
+      "venue": "Federal Information Processing Standards Publication 197, update 1",
+      "catalogId": "CL11485",
+      "citation": "National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” Federal Information Processing Standards Publication 197, update 1, 2023.",
+      "verifiedWith": "Crossref",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1109/securware.2010.42",
+      "title": "Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images",
+      "authors": [
+        "Abdel Alim Kamal",
+        "Amr M. Youssef"
+      ],
+      "year": 2010,
+      "venue": "2010 Fourth International Conference on Emerging Security Information, Systems and Technologies",
+      "pages": "216-220",
+      "catalogId": "CL4300",
+      "citation": "Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on Emerging Security Information, Systems and Technologies, 2010, pp. 216–220.",
+      "verifiedWith": "Crossref",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/978-3-642-21554-4_4",
+      "title": "Cold Boot Key Recovery by Solving Polynomial Systems with Noise",
+      "authors": [
+        "Martin Albrecht",
+        "Carlos Cid"
+      ],
+      "year": 2011,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "57-72",
+      "catalogId": "EP2011-0038",
+      "citation": "Martin Albrecht and Carlos Cid, “Cold Boot Key Recovery by Solving Polynomial Systems with Noise,” Lecture Notes in Computer Science, 2011, pp. 57–72.",
+      "verifiedWith": "Crossref",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.48550/arxiv.2106.04876",
+      "title": "Recovering AES Keys with a Deep Cold Boot Attack",
+      "authors": [
+        "Itamar Zimerman",
+        "Eliya Nachmani",
+        "Lior Wolf"
+      ],
+      "year": 2021,
+      "venue": "arXiv",
+      "catalogId": "ARX-2106.04876v1",
+      "citation": "Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep Cold Boot Attack,” arXiv, 2021.",
+      "verifiedWith": "DataCite",
+      "checkedUtc": "2026-12-13"
+    }
+  ]
+}

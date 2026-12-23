@@ -1,0 +1,22 @@
+[
+  {
+    "id": "aes-anatomy",
+    "title": "AES Anatomy"
+  },
+  {
+    "id": "sector-vault",
+    "title": "Sector Vault"
+  },
+  {
+    "id": "timing-sidechannel",
+    "title": "Timing Side-Channel"
+  },
+  {
+    "id": "power-trace",
+    "title": "Power Trace"
+  },
+  {
+    "id": "masked-core",
+    "title": "Masked Core"
+  }
+]

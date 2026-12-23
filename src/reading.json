@@ -1,0 +1,45 @@
+[
+  {
+    "label": "Exhibit 1 · The expanded key, Challenge",
+    "citation": "National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” Federal Information Processing Standards Publication 197, update 1, 2023.",
+    "doi": "10.6028/nist.fips.197-upd1",
+    "catalogId": "CL11485",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 1 · The expanded key: Sections 5.1–5.2 and Appendix A.1 define and exemplify the AES-128 key expansion used byte for byte by the first exhibit. Challenge: The standard defines the AES-128 key expansion. The page uses it to expand your key and check it against all 176 image bytes."
+  },
+  {
+    "label": "Exhibit 2 · Decay, Exhibit 3 · Naive search, Exhibit 4 · One slice, Exhibit 7 · What defends, Challenge",
+    "citation": "J. Alex Halderman, Seth D. Schoen, Nadia Heninger, William Clarkson, William Paul, Joseph A. Calandrino, Ariel J. Feldman, Jacob Appelbaum and Edward W. Felten, “Lest We Remember: Cold Boot Attacks on Encryption Keys,” 17th USENIX Security Symposium, 2008, pp. 45–60.",
+    "doi": null,
+    "officialSource": "https://www.usenix.org/conference/17th-usenix-security-symposium/lest-we-remember-cold-boot-attacks-encryption-keys",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "This repository lists the paper by its USENIX page, as an official source without a DOI (checked 2026-12-13).",
+    "catalogId": "TP040",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 2 · Decay: Sections 3 and 5.1 give the remanence observations, asymmetric error model and mixed-ground-state limits that bound the decay dial. Exhibit 3 · Naive search: Section 5.1 gives the combinatorial key-search example that the exact naive-search counter reproduces. Exhibit 4 · One slice: Section 5.2 develops the AES key-schedule redundancy that lets the slice search reject inconsistent byte candidates. Exhibit 7 · What defends: Section 8 separates screen lock, sleep, hibernation, full power-off and key-schedule caching countermeasures with their stated limits. Challenge: The paper recovers AES keys from a decayed image of the expanded key, with no plaintext or ciphertext. This game asks you to do the same on a toy image."
+  },
+  {
+    "label": "Exhibit 4 · One slice, Exhibit 6 · Many keys",
+    "citation": "Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on Emerging Security Information, Systems and Technologies, 2010, pp. 216–220.",
+    "doi": "10.1109/securware.2010.42",
+    "catalogId": "CL4300",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 4 · One slice: Sections III–IV encode the same decayed-schedule constraints for a SAT solver and report a distinct 10,000-trial recovery boundary. Exhibit 6 · Many keys: The experimental section reports recovery rates over 10,000 trials, useful context for interpreting this browser’s much smaller measured sample."
+  },
+  {
+    "label": "Exhibit 5 · Full recovery",
+    "citation": "Martin Albrecht and Carlos Cid, “Cold Boot Key Recovery by Solving Polynomial Systems with Noise,” Lecture Notes in Computer Science, 2011, pp. 57–72.",
+    "doi": "10.1007/978-3-642-21554-4_4",
+    "catalogId": "EP2011-0038",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 5 · Full recovery: Sections 2–4 formulate noisy AES-128 schedule recovery as weighted polynomial and mixed-integer optimization problems."
+  },
+  {
+    "label": "Exhibit 5 · Full recovery",
+    "citation": "Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep Cold Boot Attack,” arXiv, 2021.",
+    "doi": "10.48550/arxiv.2106.04876",
+    "catalogId": "ARX-2106.04876v1",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 5 · Full recovery: Sections 3–5 combine learned error correction with constraint solving for AES-256 and test reverse-flip noise omitted by this one-way toy."
+  }
+]

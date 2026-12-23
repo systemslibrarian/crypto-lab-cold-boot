@@ -293,27 +293,20 @@
         <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
       </aside>
 
-      <noscript>
-        <p class="notice notice-warn">
-          This lab computes a real AES-128 key expansion and runs the key-recovery search in your
-          browser, so it needs JavaScript enabled. Nothing is sent anywhere.
-        </p>
-      </noscript>
-
       <nav class="tabs" aria-label="Exhibits">
-        <div class="tab-list" role="tablist" aria-label="Cold Boot exhibits">
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="Cold Boot exhibits">
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-schedule"
             aria-selected="true"
             aria-controls="panel-schedule"
             data-panel="schedule"
           >
-            1 · The Expanded Key
+            <span class="exhibit-strip-num" aria-hidden="true">01</span> The Expanded Key
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-decay"
             aria-selected="false"
@@ -321,10 +314,10 @@
             data-panel="decay"
             tabindex="-1"
           >
-            2 · Decay
+            <span class="exhibit-strip-num" aria-hidden="true">02</span> Decay
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-naive"
             aria-selected="false"
@@ -332,10 +325,10 @@
             data-panel="naive"
             tabindex="-1"
           >
-            3 · Naive Search
+            <span class="exhibit-strip-num" aria-hidden="true">03</span> Naive Search
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-slice"
             aria-selected="false"
@@ -343,10 +336,10 @@
             data-panel="slice"
             tabindex="-1"
           >
-            4 · One Slice
+            <span class="exhibit-strip-num" aria-hidden="true">04</span> One Slice
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-recover"
             aria-selected="false"
@@ -354,10 +347,10 @@
             data-panel="recover"
             tabindex="-1"
           >
-            5 · Full Recovery
+            <span class="exhibit-strip-num" aria-hidden="true">05</span> Full Recovery
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-trials"
             aria-selected="false"
@@ -365,10 +358,10 @@
             data-panel="trials"
             tabindex="-1"
           >
-            6 · Many Keys
+            <span class="exhibit-strip-num" aria-hidden="true">06</span> Many Keys
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-defends"
             aria-selected="false"
@@ -376,10 +369,10 @@
             data-panel="defends"
             tabindex="-1"
           >
-            7 · What Defends
+            <span class="exhibit-strip-num" aria-hidden="true">07</span> What Defends
           </button>
           <button
-            class="tab-btn"
+            class="tab-btn exhibit-strip-item"
             role="tab"
             id="tab-challenge"
             aria-selected="false"
@@ -387,12 +380,18 @@
             data-panel="challenge"
             tabindex="-1"
           >
-            Challenge
+            <span class="exhibit-strip-num" aria-hidden="true">08</span> Challenge
           </button>
         </div>
       </nav>
 
       <main>
+        <noscript>
+          <p class="notice notice-warn">
+            This lab computes a real AES-128 key expansion and runs the key-recovery search in your
+            browser, so it needs JavaScript enabled. Nothing is sent anywhere.
+          </p>
+        </noscript>
         <section
           id="panel-schedule"
           class="panel"
@@ -461,43 +460,39 @@
         </section>
       </main>
 
-      <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Exhibit 1 · The expanded key, Challenge.</strong> National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” Federal Information Processing Standards Publication 197, update 1, 2023. <a href="https://doi.org/10.6028/nist.fips.197-upd1" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.fips.197-upd1</a>. Exhibit 1 · The expanded key: Sections 5.1–5.2 and Appendix A.1 define and exemplify the AES-128 key expansion used byte for byte by the first exhibit. Challenge: The standard defines the AES-128 key expansion. The page uses it to expand your key and check it against all 176 image bytes.</li>
+      <li><strong>Exhibit 2 · Decay, Exhibit 3 · Naive search, Exhibit 4 · One slice, Exhibit 7 · What defends, Challenge.</strong> J. Alex Halderman, Seth D. Schoen, Nadia Heninger, William Clarkson, William Paul, Joseph A. Calandrino, Ariel J. Feldman, Jacob Appelbaum and Edward W. Felten, “Lest We Remember: Cold Boot Attacks on Encryption Keys,” 17th USENIX Security Symposium, 2008, pp. 45–60. <a href="https://www.usenix.org/conference/17th-usenix-security-symposium/lest-we-remember-cold-boot-attacks-encryption-keys" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Exhibit 2 · Decay: Sections 3 and 5.1 give the remanence observations, asymmetric error model and mixed-ground-state limits that bound the decay dial. Exhibit 3 · Naive search: Section 5.1 gives the combinatorial key-search example that the exact naive-search counter reproduces. Exhibit 4 · One slice: Section 5.2 develops the AES key-schedule redundancy that lets the slice search reject inconsistent byte candidates. Exhibit 7 · What defends: Section 8 separates screen lock, sleep, hibernation, full power-off and key-schedule caching countermeasures with their stated limits. Challenge: The paper recovers AES keys from a decayed image of the expanded key, with no plaintext or ciphertext. This game asks you to do the same on a toy image.</li>
+      <li><strong>Exhibit 4 · One slice, Exhibit 6 · Many keys.</strong> Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on Emerging Security Information, Systems and Technologies, 2010, pp. 216–220. <a href="https://doi.org/10.1109/securware.2010.42" target="_blank" rel="noopener noreferrer">doi:10.1109/securware.2010.42</a>. Exhibit 4 · One slice: Sections III–IV encode the same decayed-schedule constraints for a SAT solver and report a distinct 10,000-trial recovery boundary. Exhibit 6 · Many keys: The experimental section reports recovery rates over 10,000 trials, useful context for interpreting this browser’s much smaller measured sample.</li>
+      <li><strong>Exhibit 5 · Full recovery.</strong> Martin Albrecht and Carlos Cid, “Cold Boot Key Recovery by Solving Polynomial Systems with Noise,” Lecture Notes in Computer Science, 2011, pp. 57–72. <a href="https://doi.org/10.1007/978-3-642-21554-4_4" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-21554-4_4</a>. Exhibit 5 · Full recovery: Sections 2–4 formulate noisy AES-128 schedule recovery as weighted polynomial and mixed-integer optimization problems.</li>
+      <li><strong>Exhibit 5 · Full recovery.</strong> Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep Cold Boot Attack,” arXiv, 2021. <a href="https://doi.org/10.48550/arxiv.2106.04876" target="_blank" rel="noopener noreferrer">doi:10.48550/arxiv.2106.04876</a>. Exhibit 5 · Full recovery: Sections 3–5 combine learned error correction with constraint solving for AES-256 and test reverse-flip noise omitted by this one-way toy.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-anatomy/">AES Anatomy</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-sector-vault/">Sector Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-timing-sidechannel/">Timing Side-Channel</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-power-trace/">Power Trace</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-masked-core/">Masked Core</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
       <footer class="scripture-footer">
-        <p class="footer-links">
-          Related demos:
-          <a
-            href="https://systemslibrarian.github.io/crypto-lab-aes-anatomy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >crypto-lab-aes-anatomy</a
-          >
-          ·
-          <a
-            href="https://systemslibrarian.github.io/crypto-lab-sector-vault/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >crypto-lab-sector-vault</a
-          >
-          ·
-          <a
-            href="https://systemslibrarian.github.io/crypto-lab-timing-sidechannel/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >crypto-lab-timing-sidechannel</a
-          >
-          ·
-          <a
-            href="https://systemslibrarian.github.io/crypto-lab-power-trace/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >crypto-lab-power-trace</a
-          >
-        </p>
-        <p>
-          So whether you eat or drink or whatever you do, do it all for the glory of God. — 1
-          Corinthians 10:31
-        </p>
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
     </div>
     <script type="module" src="/src/main.ts"></script>

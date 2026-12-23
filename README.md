@@ -200,23 +200,6 @@ python3 -m unittest discover -s python/tests -v                                #
 
 ---
 
-## Related Demos
-
-- [AES Anatomy](https://systemslibrarian.github.io/crypto-lab-aes-anatomy/) — builds the AES data
-  path and its key expansion, then attacks it with a fault. The schedule this lab decays is the one
-  that lab constructs.
-- [Sector Vault](https://systemslibrarian.github.io/crypto-lab-sector-vault/) — disk encryption,
-  which is where the keys this attack recovers are being used.
-- [Timing Side Channel](https://systemslibrarian.github.io/crypto-lab-timing-sidechannel/) — another
-  attack that reads a secret out of a physical property of the machine rather than the ciphertext.
-- [Power Trace](https://systemslibrarian.github.io/crypto-lab-power-trace/) — recovering an AES key
-  from power consumption, for contrast: a side channel you have to observe live, where this one is a
-  snapshot you can take away.
-- [Masked Core](https://systemslibrarian.github.io/crypto-lab-masked-core/) — the defensive side of
-  side-channel work.
-
----
-
 ## Build & Verify
 
 **144 unit tests** (`npm test`; one of them runs the **20 Python-kit tests**, which need Python
@@ -328,26 +311,37 @@ Attacks on Encryption Keys.* 17th USENIX Security Symposium, 2008.
 
 ## Primary Sources
 
-- **Exhibits 2–3 and 7; Challenge.** J. Alex Halderman, Seth D. Schoen, Nadia Heninger,
-  William Clarkson, William Paul, Joseph A. Calandrino, Ariel J. Feldman, Jacob Appelbaum and
-  Edward W. Felten, “Lest We Remember: Cold Boot Attacks on Encryption Keys,” 17th USENIX
-  Security Symposium, 2008, pp. 45–60. [Official source (no DOI)](https://www.usenix.org/conference/17th-usenix-security-symposium/lest-we-remember-cold-boot-attacks-encryption-keys)
-- **Exhibit 1; Challenge.** National Institute of Standards and Technology (US), “Advanced
-  Encryption Standard (AES),” Federal Information Processing Standards Publication 197, update 1,
-  2023. [doi:10.6028/nist.fips.197-upd1](https://doi.org/10.6028/nist.fips.197-upd1)
-- **Exhibits 4 and 6.** Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES
-  Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on
-  Emerging Security Information, Systems and Technologies, 2010, pp. 216–220.
-  [doi:10.1109/securware.2010.42](https://doi.org/10.1109/securware.2010.42)
-- **Exhibit 5.** Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep
-  Cold Boot Attack,” arXiv, 2021.
-  [doi:10.48550/arxiv.2106.04876](https://doi.org/10.48550/arxiv.2106.04876)
-- **Exhibit 5.** Martin Albrecht and Carlos Cid, “Cold Boot Key Recovery by Solving Polynomial
-  Systems with Noise,” Lecture Notes in Computer Science, 2011, pp. 57–72.
-  [doi:10.1007/978-3-642-21554-4_4](https://doi.org/10.1007/978-3-642-21554-4_4)
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Exhibit 1 · The expanded key, Challenge.** National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” Federal Information Processing Standards Publication 197, update 1, 2023. [doi:10.6028/nist.fips.197-upd1](https://doi.org/10.6028/nist.fips.197-upd1). Exhibit 1 · The expanded key: Sections 5.1–5.2 and Appendix A.1 define and exemplify the AES-128 key expansion used byte for byte by the first exhibit. Challenge: The standard defines the AES-128 key expansion. The page uses it to expand your key and check it against all 176 image bytes.
+- **Exhibit 2 · Decay, Exhibit 3 · Naive search, Exhibit 4 · One slice, Exhibit 7 · What defends, Challenge.** J. Alex Halderman, Seth D. Schoen, Nadia Heninger, William Clarkson, William Paul, Joseph A. Calandrino, Ariel J. Feldman, Jacob Appelbaum and Edward W. Felten, “Lest We Remember: Cold Boot Attacks on Encryption Keys,” 17th USENIX Security Symposium, 2008, pp. 45–60. [Official source (no DOI)](https://www.usenix.org/conference/17th-usenix-security-symposium/lest-we-remember-cold-boot-attacks-encryption-keys). Exhibit 2 · Decay: Sections 3 and 5.1 give the remanence observations, asymmetric error model and mixed-ground-state limits that bound the decay dial. Exhibit 3 · Naive search: Section 5.1 gives the combinatorial key-search example that the exact naive-search counter reproduces. Exhibit 4 · One slice: Section 5.2 develops the AES key-schedule redundancy that lets the slice search reject inconsistent byte candidates. Exhibit 7 · What defends: Section 8 separates screen lock, sleep, hibernation, full power-off and key-schedule caching countermeasures with their stated limits. Challenge: The paper recovers AES keys from a decayed image of the expanded key, with no plaintext or ciphertext. This game asks you to do the same on a toy image.
+- **Exhibit 4 · One slice, Exhibit 6 · Many keys.** Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on Emerging Security Information, Systems and Technologies, 2010, pp. 216–220. [doi:10.1109/securware.2010.42](https://doi.org/10.1109/securware.2010.42). Exhibit 4 · One slice: Sections III–IV encode the same decayed-schedule constraints for a SAT solver and report a distinct 10,000-trial recovery boundary. Exhibit 6 · Many keys: The experimental section reports recovery rates over 10,000 trials, useful context for interpreting this browser’s much smaller measured sample.
+- **Exhibit 5 · Full recovery.** Martin Albrecht and Carlos Cid, “Cold Boot Key Recovery by Solving Polynomial Systems with Noise,” Lecture Notes in Computer Science, 2011, pp. 57–72. [doi:10.1007/978-3-642-21554-4_4](https://doi.org/10.1007/978-3-642-21554-4_4). Exhibit 5 · Full recovery: Sections 2–4 formulate noisy AES-128 schedule recovery as weighted polynomial and mixed-integer optimization problems.
+- **Exhibit 5 · Full recovery.** Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep Cold Boot Attack,” arXiv, 2021. [doi:10.48550/arxiv.2106.04876](https://doi.org/10.48550/arxiv.2106.04876). Exhibit 5 · Full recovery: Sections 3–5 combine learned error correction with constraint solving for AES-256 and test reverse-flip noise omitted by this one-way toy.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by
+`npm run reading:write`; `docs/doi-verification.json` holds one bibliographic record per DOI.
 
 The key expansion follows [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final); SHA-256 follows
 [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final).
+
+---
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [AES Anatomy](https://systemslibrarian.github.io/crypto-lab-aes-anatomy/)
+- [Sector Vault](https://systemslibrarian.github.io/crypto-lab-sector-vault/)
+- [Timing Side-Channel](https://systemslibrarian.github.io/crypto-lab-timing-sidechannel/)
+- [Power Trace](https://systemslibrarian.github.io/crypto-lab-power-trace/)
+- [Masked Core](https://systemslibrarian.github.io/crypto-lab-masked-core/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

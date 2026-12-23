@@ -23,7 +23,6 @@ import { renderSlicePanel } from './ui/slice-panel';
 import { Store } from './ui/state';
 import { renderTrialsPanel } from './ui/trials-panel';
 import { wireTabs } from './ui/tabs';
-import { readingSectionMarkup } from './reading';
 
 function panel(id: string): HTMLElement {
   const node = document.querySelector<HTMLElement>(`#panel-${id}`);
@@ -41,10 +40,6 @@ renderSlicePanel(panel('slice'), store);
 renderRecoverPanel(panel('recover'), store, worker);
 renderTrialsPanel(panel('trials'), store, worker);
 renderDefendsPanel(panel('defends'));
-
-const reading = document.querySelector<HTMLElement>('#lecture-reading');
-if (!reading) throw new Error('missing Further reading section');
-reading.innerHTML = readingSectionMarkup();
 
 const challenge = document.querySelector<HTMLElement>('#challenge');
 const challengeTab = document.querySelector<HTMLButtonElement>('#tab-challenge');

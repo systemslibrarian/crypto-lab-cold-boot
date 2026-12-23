@@ -36,12 +36,14 @@ test.describe('Python recovery Challenge', () => {
     await expect(page.locator('.cl-hero + .challenge-callout a')).toHaveText(
       '🎯 Challenge — write your own attack in Python and measure it →',
     );
-    await expect(page.getByRole('tab').last()).toHaveText('Challenge');
+    // The strip numbers each cell; the number is aria-hidden, so the tab is still named by its title alone.
+    await expect(page.getByRole('tab').last()).toHaveText('08 Challenge');
+    await expect(page.getByRole('tab').last()).toHaveAccessibleName('Challenge');
     await expect(page.locator('main > section').last()).toHaveId('challenge');
-    await expect(page.locator('#lecture-reading')).toBeVisible();
-    await expect(page.locator('main #lecture-reading')).toHaveCount(0);
-    await expect(page.locator('#lecture-reading h2')).toHaveText('Further reading');
-    await expect(page.locator('#lecture-reading li')).toHaveCount(5);
+    await expect(page.locator('#further-reading')).toBeVisible();
+    await expect(page.locator('main #further-reading')).toHaveCount(0);
+    await expect(page.locator('#further-reading h2')).toHaveText('Further reading');
+    await expect(page.locator('#further-reading li')).toHaveCount(5);
     expect(pyodideRequests).toEqual([]);
 
     for (const anchor of ['student-adversary', 'attack-challenge', 'challenge']) {

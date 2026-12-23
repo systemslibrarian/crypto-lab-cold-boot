@@ -283,46 +283,103 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------- tabs */
+/* ---------------------------------------------------------------- exhibit strip (the tab list) */
 
-.tabs {
-  margin: 1.5rem 0 0;
+/* The shared strip every lab uses. --strip-line is the cell boundary:
+   --control-border is 4.18:1 on the page, 3.86:1 on a cell and 3.33:1 on a
+   hovered cell. Each cell draws its own top and left line as a real border (the
+   non-text gate in e2e/nontext.ts measures borders, not box-shadows); the list
+   draws the right and bottom edge, so every cell keeps a 3:1 edge. */
+.exhibit-strip {
+  --strip-line: var(--control-border);
+  margin: 1.25rem 0;
 }
 
-.tab-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.exhibit-strip[role='tablist'] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-.tab-btn {
+.exhibit-strip-item {
   appearance: none;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.65rem 0.7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
   background-color: var(--bg-raised);
-  color: var(--text-dim);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius) var(--radius) 0 0;
-  padding: 0.55rem 0.8rem;
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-  min-height: 44px;
-}
-
-.tab-btn:hover {
   color: var(--text);
-  border-color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.tab-btn[aria-selected='true'] {
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+.exhibit-strip-num {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.exhibit-strip-item:hover {
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--bg-raised));
+}
+
+/* Inside the cell: the list clips its children (overflow: hidden), so a ring
+   drawn outside would be cut off on the outer cells. */
+.exhibit-strip-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.exhibit-strip-item[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+}
+
+.exhibit-strip-item[aria-selected='true'] .exhibit-strip-num {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .exhibit-strip[role='tablist'] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip[role='tablist'] > .exhibit-strip-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (forced-colors: active) {
+  .exhibit-strip-item[aria-selected='true'] {
+    border-bottom-color: Highlight;
+  }
 }
 
 .panel {
   border: 1px solid var(--border-strong);
-  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  border-radius: var(--radius);
   background-color: var(--bg-raised);
   padding: clamp(0.9rem, 2.5vw, 1.5rem);
   margin-bottom: 1.5rem;
@@ -331,50 +388,6 @@ body {
 .panel:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.reading-section {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background-color: var(--bg-raised);
-  padding: clamp(0.9rem, 2.5vw, 1.5rem);
-  margin: 1.5rem 0 2.5rem;
-}
-
-.reading-section h2 {
-  color: var(--text);
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
-}
-
-.reading-section p,
-.reading-section li {
-  color: var(--text-dim);
-}
-
-.reading-list {
-  margin: 1rem 0 0;
-  padding-left: 1.4rem;
-}
-
-.reading-list li + li {
-  margin-top: 1.1rem;
-}
-
-.reading-refs {
-  display: block;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.reading-why {
-  margin: 0.35rem 0 0;
-  color: var(--text-muted);
-}
-
-.reading-section a {
-  color: var(--accent);
-  overflow-wrap: anywhere;
 }
 
 /* ---------------------------------------------------------------- cards, notices */
@@ -1038,25 +1051,89 @@ summary:focus-visible {
   border: 0;
 }
 
-/* ---------------------------------------------------------------- footer */
+/* ---------------------------------------------------------------- end of the page: Further reading, Related demos, the verse */
+
+/* The shared rules every lab uses. All three sit in #app after <main>, so they
+   share the exhibits' column. The Related demos rules are scoped under #app
+   because `#app h2` and `#app a` would otherwise win over them. */
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg-raised);
+}
+
+#further-reading h2,
+#app .related-demos h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+#further-reading > p {
+  margin: 0 0 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+
+#further-reading ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+#further-reading li {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.related-demos {
+  margin: 0 0 1.5rem;
+}
+
+.related-demos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#app .related-demos a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+#app .related-demos a:hover,
+#app .related-demos a:focus-visible {
+  border-color: var(--accent);
+  text-decoration: underline;
+}
 
 .scripture-footer {
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
   border-top: 1px solid var(--border);
-  margin-top: 2.5rem;
-  padding-top: 1.2rem;
+  color: var(--text-dim);
   text-align: center;
-  font-size: 0.86rem;
 }
 
 .scripture-footer p {
-  color: var(--text-muted);
-  margin: 0.4rem 0;
+  margin: 0.35rem 0;
+  line-height: 1.55;
 }
 
-.footer-links a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+@media (max-width: 480px) {
+  #further-reading {
+    padding: 1rem 0.9rem 0.85rem;
+  }
 }
 
 /* ---------------------------------------------------------------- motion */
@@ -1085,7 +1162,7 @@ summary:focus-visible {
     transition: none;
   }
   button.action,
-  .tab-btn,
+  .exhibit-strip-item,
   .byte {
     transition: none;
   }
