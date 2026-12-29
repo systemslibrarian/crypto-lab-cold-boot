@@ -19,12 +19,28 @@
     "note": "Exhibit 2 · Decay: Sections 3 and 5.1 give the remanence observations, asymmetric error model and mixed-ground-state limits that bound the decay dial. Exhibit 3 · Naive search: Section 5.1 gives the combinatorial key-search example that the exact naive-search counter reproduces. Exhibit 4 · One slice: Section 5.2 develops the AES key-schedule redundancy that lets the slice search reject inconsistent byte candidates. Exhibit 7 · What defends: Section 8 separates screen lock, sleep, hibernation, full power-off and key-schedule caching countermeasures with their stated limits. Challenge: The paper recovers AES keys from a decayed image of the expanded key, with no plaintext or ciphertext. This game asks you to do the same on a toy image."
   },
   {
+    "label": "Exhibit 2 · Decay",
+    "citation": "Michael Gruhn and Tilo Müller, “On the Practicability of Cold Boot Attacks,” 2013 International Conference on Availability, Reliability and Security, 2013, pp. 390–397.",
+    "doi": "10.1109/ares.2013.52",
+    "catalogId": "CL30659",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 2 · Decay: Re-tests the 2008 paper’s claims independently on 17 systems and system configurations: the DDR1 and DDR2 measurements largely agree with the original results, but the authors could not reproduce the attack against modern DDR3 chips, physical measurements that this lab’s decay model does not make."
+  },
+  {
     "label": "Exhibit 4 · One slice, Exhibit 6 · Many keys",
     "citation": "Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on Emerging Security Information, Systems and Technologies, 2010, pp. 216–220.",
     "doi": "10.1109/securware.2010.42",
     "catalogId": "CL4300",
     "checkedUtc": "2026-12-13",
     "note": "Exhibit 4 · One slice: Sections III–IV encode the same decayed-schedule constraints for a SAT solver and report a distinct 10,000-trial recovery boundary. Exhibit 6 · Many keys: The experimental section reports recovery rates over 10,000 trials, useful context for interpreting this browser’s much smaller measured sample."
+  },
+  {
+    "label": "Exhibit 5 · Full recovery",
+    "citation": "Alex Tsow, “An Improved Recovery Algorithm for Decayed AES Key Schedule Images,” Selected Areas in Cryptography, Lecture Notes in Computer Science, 2009, pp. 215–230.",
+    "doi": "10.1007/978-3-642-05445-7_14",
+    "catalogId": "CL23402",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 5 · Full recovery: Presents an improved algorithm for the problem this exhibit solves, rebuilding the AES key from a decayed image of its key schedule."
   },
   {
     "label": "Exhibit 5 · Full recovery",
@@ -41,5 +57,13 @@
     "catalogId": "ARX-2106.04876v1",
     "checkedUtc": "2026-12-13",
     "note": "Exhibit 5 · Full recovery: Sections 3–5 combine learned error correction with constraint solving for AES-256 and test reverse-flip noise omitted by this one-way toy."
+  },
+  {
+    "label": "Exhibit 7 · What defends",
+    "citation": "Salessawi Ferede Yitbarek, Misiker Tadesse Aga, Reetuparna Das and Todd M. Austin, “Cold Boot Attacks are Still Hot: Security Analysis of Memory Scramblers in Modern Processors,” 2017 IEEE International Symposium on High Performance Computer Architecture (HPCA), 2017, pp. 313–324.",
+    "doi": "10.1109/hpca.2017.10",
+    "catalogId": "CL30663",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 7 · What defends: A 2017 study of memory scramblers: the DDR4 scramblers of 6th-generation Intel Core (Skylake) processors still did not give sufficient protection, a proof-of-concept cold boot attack extracted memory-resident AES keys, and the authors argue for low-overhead full memory encryption instead."
   }
 ]

@@ -10,9 +10,12 @@ const readme = readFileSync(resolve('README.md'), 'utf8');
 /** In rendered order: the order in which the exhibits first use each source. */
 const EXPECTED_DOIS = [
   '10.6028/nist.fips.197-upd1',
+  '10.1109/ares.2013.52',
   '10.1109/securware.2010.42',
+  '10.1007/978-3-642-05445-7_14',
   '10.1007/978-3-642-21554-4_4',
   '10.48550/arxiv.2106.04876',
+  '10.1109/hpca.2017.10',
 ];
 
 /** The exhibit names a Further reading label may use, in page order, and the tab each stands for. */
@@ -37,10 +40,19 @@ function generatedBlock(text: string): string {
 }
 
 describe('Further reading data', () => {
-  it('pins the four verified DOIs and one official no-DOI source', () => {
+  it('pins the seven verified DOIs and one official no-DOI source', () => {
     expect(READING_LIST.flatMap((paper) => (paper.doi ? [paper.doi] : []))).toEqual(EXPECTED_DOIS);
     expect(READING_LIST.filter((paper) => paper.officialSource).map((paper) => paper.catalogId)).toEqual(['TP040']);
-    expect(READING_LIST.every((paper) => paper.checkedUtc === '2026-12-13')).toBe(true);
+    expect(READING_LIST.map((paper) => paper.checkedUtc)).toEqual([
+      '2026-12-13',
+      '2026-12-13',
+      '2026-12-23',
+      '2026-12-13',
+      '2026-12-23',
+      '2026-12-13',
+      '2026-12-13',
+      '2026-12-23',
+    ]);
   });
 
   it('names only real exhibits, covers every one, and gives each source use a specific reading note', () => {

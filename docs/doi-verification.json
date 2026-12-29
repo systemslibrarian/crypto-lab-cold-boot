@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-13",
-  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts: the relevant sections were read from the catalog copies, and the DOI metadata was verified with Crossref, or with DataCite for the arXiv DOI, on 2026-12-13. Nothing was looked up again when this file was made. No change to cryptographic code, attack exercises or research claims.",
+  "scope": "One record for every DOI in src/reading.json, carried over from the notes this repository already kept in src/reading.ts: the relevant sections were read from the catalog copies, and the DOI metadata was verified with Crossref, or with DataCite for the arXiv DOI, on 2026-12-13. Nothing was looked up again when this file was made. No change to cryptographic code, attack exercises or research claims. The records for 10.1109/ares.2013.52, 10.1007/978-3-642-05445-7_14 and 10.1109/hpca.2017.10 were added on 2026-12-23: title, year and authors were checked against OpenAlex (metadataSource), and their notes in src/reading.json rest on the OpenAlex abstract, or on the title alone where OpenAlex has none.",
   "records": [
     {
       "doi": "10.6028/nist.fips.197-upd1",
@@ -16,6 +16,21 @@
       "checkedUtc": "2026-12-13"
     },
     {
+      "doi": "10.1109/ares.2013.52",
+      "title": "On the Practicability of Cold Boot Attacks",
+      "authors": [
+        "Michael Gruhn",
+        "Tilo Müller"
+      ],
+      "year": 2013,
+      "venue": "2013 International Conference on Availability, Reliability and Security",
+      "pages": "390-397",
+      "catalogId": "CL30659",
+      "citation": "Michael Gruhn and Tilo Müller, “On the Practicability of Cold Boot Attacks,” 2013 International Conference on Availability, Reliability and Security, 2013, pp. 390–397.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/ares.2013.52",
+      "checkedUtc": "2026-12-23"
+    },
+    {
       "doi": "10.1109/securware.2010.42",
       "title": "Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images",
       "authors": [
@@ -29,6 +44,20 @@
       "citation": "Abdel Alim Kamal and Amr M. Youssef, “Applications of SAT Solvers to AES Key Recovery from Decayed Key Schedule Images,” 2010 Fourth International Conference on Emerging Security Information, Systems and Technologies, 2010, pp. 216–220.",
       "verifiedWith": "Crossref",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/978-3-642-05445-7_14",
+      "title": "An Improved Recovery Algorithm for Decayed AES Key Schedule Images",
+      "authors": [
+        "Alex Tsow"
+      ],
+      "year": 2009,
+      "venue": "Selected Areas in Cryptography, Lecture Notes in Computer Science",
+      "pages": "215-230",
+      "catalogId": "CL23402",
+      "citation": "Alex Tsow, “An Improved Recovery Algorithm for Decayed AES Key Schedule Images,” Selected Areas in Cryptography, Lecture Notes in Computer Science, 2009, pp. 215–230.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-05445-7_14",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.1007/978-3-642-21554-4_4",
@@ -59,6 +88,23 @@
       "citation": "Itamar Zimerman, Eliya Nachmani and Lior Wolf, “Recovering AES Keys with a Deep Cold Boot Attack,” arXiv, 2021.",
       "verifiedWith": "DataCite",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1109/hpca.2017.10",
+      "title": "Cold Boot Attacks are Still Hot: Security Analysis of Memory Scramblers in Modern Processors",
+      "authors": [
+        "Salessawi Ferede Yitbarek",
+        "Misiker Tadesse Aga",
+        "Reetuparna Das",
+        "Todd M. Austin"
+      ],
+      "year": 2017,
+      "venue": "2017 IEEE International Symposium on High Performance Computer Architecture (HPCA)",
+      "pages": "313-324",
+      "catalogId": "CL30663",
+      "citation": "Salessawi Ferede Yitbarek, Misiker Tadesse Aga, Reetuparna Das and Todd M. Austin, “Cold Boot Attacks are Still Hot: Security Analysis of Memory Scramblers in Modern Processors,” 2017 IEEE International Symposium on High Performance Computer Architecture (HPCA), 2017, pp. 313–324.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/hpca.2017.10",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
