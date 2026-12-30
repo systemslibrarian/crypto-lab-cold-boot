@@ -24,10 +24,11 @@
  *                                                       guessed pin a third
  *
  * One guessed byte is worth about 5 bits here; four tested bytes cost a
- * candidate about 14. So every extra round key shrinks the survivor set by
- * roughly 2^-9, and the measured figures follow: about 512 candidates survive
- * round key 1, about 16 survive round key 2, and from round key 3 on the slice
- * is pinned down. Joining slices on their round-key-1 bytes alone and
+ * candidate about 14. For a candidate unrelated to the truth, every extra round
+ * key therefore shrinks the odds by roughly 2^-9. The measured medians fall
+ * more slowly between round keys 1 and 2 than that count suggests -- about 512
+ * candidates survive round key 1 and about 16 survive round key 2 -- and from
+ * round key 3 on the slice is pinned down. Joining slices on their round-key-1 bytes alone and
  * expanding every combination is the version that faces millions.
  */
 

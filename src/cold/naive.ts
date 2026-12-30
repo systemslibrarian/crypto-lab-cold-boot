@@ -86,8 +86,9 @@ export function candidatesWithKnownLossCount(imageKeyBytes: Uint8Array, lostBits
 /**
  * The paper's own example, section 5.2: a 256-bit key with equal numbers of
  * ones and zeros, 10% of its ones decayed. The recovered data sits an expected
- * Hamming distance of 12 from the key, and the number of keys at that distance
- * from a 128-zero image is C(128+12, 12), which the paper gives as > 2^56.
+ * Hamming distance of 12 from the key. The image then has 128 + 12 = 140 zero
+ * bits, any 12 of which may be decayed ones, so the number of keys at that
+ * distance is C(140, 12), which the paper gives as > 2^56.
  */
 export const PAPER_EXAMPLE = {
   keyBits: 256,
