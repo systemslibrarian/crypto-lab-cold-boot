@@ -1,83 +1,83 @@
 {
-  "recordedAt": "2026-12-23T18:45:41.898Z",
+  "recordedAt": "2026-12-31T09:17:37.036Z",
   "baselinePassed": true,
-  "baselineArtifactSha256": "fb74e666e791441db9b627a39090c7b0fcc7bc792dac64f345a2e435d902b984",
+  "baselineArtifactSha256": "0a4d8962d3d8be86a13b146e79eb3bd66d1c1234a8e4f2b35c3b01dbd35b2518",
   "sourceSha256": "3a1daa4e419959c18410060a693a3f87e38b305edda76c6238683c23fab06142",
   "mutations": [
     {
       "name": "compatible wrong key accepted",
       "owner": "fails closed on a wrong key even when an all-zero image is compatible",
-      "mutantArtifactSha256": "2f7819bdce75e0ec8a3b70a23192f0612bda832c36622c246d4d90d9338fe232",
+      "mutantArtifactSha256": "f8d729a5890a99fe654b341c818c82d2c322648b48c82ec43163fbbff779ac08",
       "killed": true
     },
     {
       "name": "only key prefix checked",
       "owner": "checks all 176 bytes rather than only the sixteen key bytes",
-      "mutantArtifactSha256": "802fe5f2e7d1c6b49cbbe55c2a5cf44a1adabdd339f8b57a85b24513d6f79582",
+      "mutantArtifactSha256": "da13b4d8b8b76c2480534f9100a84f963efaff82b158b5822305d4fcb413e752",
       "killed": true
     },
     {
       "name": "one-way containment reversed",
       "owner": "checks all 176 bytes rather than only the sixteen key bytes",
-      "mutantArtifactSha256": "5223a35703c7c61db7cd72178088057117e9e55d477f41c2d1c524da9485806b",
+      "mutantArtifactSha256": "d05a225d96cadef5f9742f643737dfaa0e0e30a55760a7d8f0ce9bc831549273",
       "killed": true
     },
     {
       "name": "decay probability changed",
       "owner": "pins the one-way twenty-percent model and one-image budget",
-      "mutantArtifactSha256": "8772b84fe628d88fc3d5a4c7d46f4d5797c21287e1edba2b4545b93de4207d3e",
+      "mutantArtifactSha256": "c6be2d3daf44983619a49534066630c28d8f9d26c02cd025dc677cf62cf0548d",
       "killed": true
     },
     {
       "name": "reverse flips enabled",
       "owner": "pins the one-way twenty-percent model and one-image budget",
-      "mutantArtifactSha256": "68cf75d75685f3f5d83597e4163c233f127f79527a297567fc482b79f4819c9a",
+      "mutantArtifactSha256": "18f364bbd2d82a08f7f94dd8838e25534adef0a71a45d3e8ebed9da0b5550b05",
       "killed": true
     },
     {
       "name": "second image call allowed",
       "owner": "enforces one image call and ends the game on an over-budget query",
-      "mutantArtifactSha256": "ef158092e384428de29eddcaa73188e3eaabaf335be53a629703037ffee4d70f",
+      "mutantArtifactSha256": "2b92cbe4942f1e12ee3503f0c008d95b77b27d4bf0c9a401d8b6cac4c751222f",
       "killed": true
     },
     {
       "name": "fifteen-byte answer accepted",
       "owner": "rejects malformed return types and lengths with the actual cause",
-      "mutantArtifactSha256": "5910f18200955febee14a7cac926a51666f6c1ea767b13f0d7da30f081e14ff8",
+      "mutantArtifactSha256": "4d9fe889f69ef28577bd14c41fe59bd3efa8fc0f6a8090e57dfee74c77d8d119",
       "killed": true
     },
     {
       "name": "page key is not random",
       "owner": "a default game draws a fresh crypto key and decays about 20% of its 1 bits",
-      "mutantArtifactSha256": "9c8aaf81ceb37a3827cad277ab1b2e54fddfec49348e3066797f5ddbd52ebd2d",
+      "mutantArtifactSha256": "a1fc9d9e9f38d0d1b0889090f66f494f2fb39768b4dd76b587cb5b16aa328c0b",
       "killed": true
     },
     {
       "name": "page decay is not random",
       "owner": "a default game draws a fresh crypto key and decays about 20% of its 1 bits",
-      "mutantArtifactSha256": "40b3938dfbc87c8067a966a6a96fb01fb87c57d7f2b52aa6269db3dfe031ca52",
+      "mutantArtifactSha256": "36173824d65e5c9655349fe95cc05bc29602b00527be20045b28fa2996ecdc78",
       "killed": true
     },
     {
       "name": "image call is not counted",
       "owner": "enforces one image call and ends the game on an over-budget query",
-      "mutantArtifactSha256": "3f5de8b65e6bfe3165d51f9e45f23a61e7676c86c7b27e1cb279e1b8af5752d2",
+      "mutantArtifactSha256": "b550d91926b64c5b3f7004574b529a8992615b04c6be776dba79f61f90ede128",
       "killed": true
     },
     {
       "name": "wrong-type answer gets the generic message",
       "owner": "rejects malformed return types and lengths with the actual cause",
-      "mutantArtifactSha256": "40defb8a4d28b90e997974f0fcc2c9e7a85117e9c2bc2e19dcaa67cecf745aa0",
+      "mutantArtifactSha256": "20745f0abc27805bddbee4bd4a609549b32d7766be6187e99a2f4de461e74716",
       "killed": true
     },
     {
       "name": "loss explanations swapped",
       "owner": "rejects a key whose expansion contradicts a surviving one-bit",
-      "mutantArtifactSha256": "7dda98fe843b099c9dfa5922b901f545e7d65e9b30d23732a72115124c7aa6de",
+      "mutantArtifactSha256": "5e1c0c5ca81298b2fde1d494a54ed8da97d3665c6c920fa23514896477c00362",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "fb74e666e791441db9b627a39090c7b0fcc7bc792dac64f345a2e435d902b984",
+  "restoredArtifactSha256": "0a4d8962d3d8be86a13b146e79eb3bd66d1c1234a8e4f2b35c3b01dbd35b2518",
   "allKilled": true
 }
